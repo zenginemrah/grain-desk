@@ -1,0 +1,17 @@
+{
+  "name": "Grain Desk",
+  "short_name": "Grain Desk",
+  "description": "Grain trading desk simulator: buy, hedge, ship and sell wheat cargoes.",
+  "id": "/grain-desk/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E151D",
+  "theme_color": "#0B1118",
+  "lang": "en",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
