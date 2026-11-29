@@ -119,12 +119,12 @@ function shipPos(c){
 }
 function buildBase(){
   const svg=document.getElementById('mapSvg');
-  let h=`<rect x="-200" y="-200" width="1400" height="${H+400}" fill="#0C1722"/>`;
+  let h=`<defs><radialGradient id="seaG" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#0E2032"/><stop offset="1" stop-color="#08131E"/></radialGradient></defs><rect x="-200" y="-200" width="1400" height="${H+400}" fill="url(#seaG)"/>`;
   h+='<g stroke="#15283A" stroke-width="0.5" fill="none">';
   for(let lo=-75;lo<=135;lo+=15){ const a=P(lo,66), b=P(lo,-57); h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" vector-effect="non-scaling-stroke"/>`; }
   for(let la=-45;la<=60;la+=15){ const a=P(-85,la), b=P(146,la); h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" vector-effect="non-scaling-stroke"/>`; }
-  h+='</g><g fill="#1D2A36" stroke="#36495B" stroke-width="0.8" stroke-linejoin="round">'+LAND.map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
-  h+='<g fill="#0C1722" stroke="#36495B" stroke-width="0.8">'+WATER.map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
+  h+='</g><g fill="#1A2530" stroke="#33485C" stroke-width="0.8" stroke-linejoin="round">'+LAND.map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
+  h+='<g fill="#0C1B2A" stroke="#33485C" stroke-width="0.8">'+WATER.map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
   h+='<g id="mRoutes"></g><g id="mChoke"></g><g id="mPorts"></g><g id="mShips"></g>';
   svg.innerHTML=h; built=true;
 }
@@ -146,7 +146,7 @@ function drawChoke(){
   const s=scale(); let h='';
   for(const c of CHOKE){ const [x,y]=P(c.at[0],c.at[1]); const fog = c.id==='BOS' && straitsDays()>0;
     h+=`<g class="mc" data-choke="${c.id}" style="cursor:pointer"><rect x="${(x-4*s).toFixed(2)}" y="${(y-4*s).toFixed(2)}" width="${(8*s).toFixed(2)}" height="${(8*s).toFixed(2)}" transform="rotate(45 ${x.toFixed(2)} ${y.toFixed(2)})" fill="${fog?'#F0705F':'#79AEE0'}" stroke="#0E151D" stroke-width="${(1*s).toFixed(2)}"/>`+
-      (MV.w<400?`<text x="${(x+7*s).toFixed(2)}" y="${(y-6*s).toFixed(2)}" font-size="${(10*s).toFixed(2)}" fill="${fog?'#F0705F':'#79AEE0'}" font-family="IBM Plex Sans, sans-serif">${tx(c.ad)}${fog?L(' · sis +',' · fog +')+straitsDays()+L(' gün',' d'):''}</text>`:'')+'</g>'; }
+      (MV.w<400?`<text x="${(x+7*s).toFixed(2)}" y="${(y-6*s).toFixed(2)}" font-size="${(10*s).toFixed(2)}" fill="${fog?'#F0705F':'#79AEE0'}" font-family="Inter, sans-serif">${tx(c.ad)}${fog?L(' · sis +',' · fog +')+straitsDays()+L(' gün',' d'):''}</text>`:'')+'</g>'; }
   document.getElementById('mChoke').innerHTML=h;
 }
 function drawPorts(){
@@ -157,7 +157,7 @@ function drawPorts(){
     const stock=S.cargos.filter(c=>c.o===k && !c.sale && c.state!=='iptal').reduce((a,c)=>a+c.qty,0);
     h+=`<g data-port="${k}" style="cursor:pointer">`+(cong?`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(r+5*s).toFixed(2)}" fill="none" stroke="#F0705F" stroke-width="${(1.6*s).toFixed(2)}" stroke-dasharray="${(3*s).toFixed(2)} ${(2*s).toFixed(2)}"/>`:'')+
       `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(r+(sel?2.5*s:0)).toFixed(2)}" fill="${sel?'#F3EEE2':col}" stroke="#0E151D" stroke-width="${(1.5*s).toFixed(2)}"/>`+
-      `<text x="${(x+r+4*s).toFixed(2)}" y="${(y+4*s).toFixed(2)}" font-size="${(12*s).toFixed(2)}" fill="#DCE4EC" font-weight="600" font-family="IBM Plex Sans, sans-serif" paint-order="stroke" stroke="#0C1722" stroke-width="${(3*s).toFixed(2)}">${nm(k)}${stock?L(` · ${fmtN(stock/1000)} bin t stok`,` · ${fmtN(stock/1000)}k t stock`):''}</text></g>`; }
+      `<text x="${(x+r+4*s).toFixed(2)}" y="${(y+4*s).toFixed(2)}" font-size="${(12*s).toFixed(2)}" fill="#DCE4EC" font-weight="600" font-family="Inter, sans-serif" paint-order="stroke" stroke="#0C1722" stroke-width="${(3*s).toFixed(2)}">${nm(k)}${stock?L(` · ${fmtN(stock/1000)} bin t stok`,` · ${fmtN(stock/1000)}k t stock`):''}</text></g>`; }
   document.getElementById('mPorts').innerHTML=h;
 }
 function drawShips(){
@@ -203,12 +203,14 @@ function card(){
     h=`<h3>${nm(d)}</h3><p class="hint">${ulke(d)} · ${L('varış limanı','destination port')} · ${L('en fazla','max')} ${CLS[DEST[d].maxC].ad}</p>${cg?`<p class="down">${L(`Liman sıkışık: boşaltmada +${cg} gün bekleniyor.`,`Port congested: +${cg} days expected at discharge.`)}</p>`:''}<p>${L('Rota ve navlun için önce bir menşe limanı (turuncu), sonra bu limanı seç.','For route and freight, pick an origin port (amber) first, then this port.')}</p>`+
       (bids.length?`<h4>${L('Bugünkü talepler','Today’s bids')}</h4>`+bids.map(b=>`<p>CFR ${fmtN(bidPrice(b),2)}${b.efp?' (EFP)':''} · ${b.pay} · ${L('alıcı','buyer')} ${b.rating} · ${L(`${b.lastLoad-S.day} gün içinde yükleme`,`loading within ${b.lastLoad-S.day} d`)}</p>`).join(''):`<p class="hint">${L('Bugün bu limandan talep yok.','No bids at this port today.')}</p>`);
   }
+  else if(window.fleetCardHTML) h=fleetCardHTML();
   else h=L(`<h3>Harita</h3><p>Turuncu noktalar menşe limanları, mavi noktalar varış limanlarıdır. Nokta büyüdükçe liman daha büyük gemi alır.</p><p>Bir menşe limanına tıkla: oradan tüm varışlara rotalar ve navlunlar çizilir. Ardından bir varış limanına tıkla: o rotanın sefer süresi, geçtiği boğazlar, gemi tiplerine göre navlunu ve bugünkü fırsatları burada görünür.</p><p>Yeşil oklar denizdeki gemilerindir; üstüne tıklayınca kargo bilgisi açılır. Mavi elmaslar boğaz ve kanallardır.</p><p class="hint">Fare tekerleğiyle yakınlaş, sürükleyerek kaydır.</p>`,
     `<h3>Map</h3><p>Amber dots are origin ports, blue dots destination ports. Bigger dots take bigger ships.</p><p>Click an origin to draw routes and freight to every destination. Then click a destination to see voyage time, chokepoints, freight by vessel size and today’s opportunities on that route.</p><p>Green arrows are your ships at sea; click one for cargo details. Blue diamonds are straits and canals.</p><p class="hint">Scroll to zoom, drag to pan.</p>`);
   el.innerHTML=h;
 }
 window.mapRender = function(){ if(!built) buildBase(); applyView(); drawRoutes(); drawChoke(); drawPorts(); drawShips(); card();
   document.querySelectorAll('#mapViews button').forEach(b=>b.classList.toggle('on', b.dataset.view===MV.name)); };
+window.mapSelect = function(o){ SEL=Object.assign({o:null,d:null,ship:null,choke:null}, o); mapRender(); };
 window.mapTick = function(){ if(built) drawShips(); };
 window.mapRoute = route;
 window.mapProject = P;

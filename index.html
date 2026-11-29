@@ -9,22 +9,22 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* Tek tema: gece masası. Düzen: üstte göstergeler, altında üç sütun (vadeli · fiziki · kargolar/risk). */
 :root {
-  --bg: #0E151D;
-  --panel: #151F2A;
-  --panel2: #1B2733;
-  --line: #2A3947;
-  --text: #DCE4EC;
-  --muted: #8A9BAC;
+  --bg: #0A1016;
+  --panel: #111922;
+  --panel2: #16202B;
+  --line: #223040;
+  --text: #E6EDF3;
+  --muted: #8C9BAB;
   --accent: #E2A93B;
   --up: #4CC38A;
   --down: #F0705F;
   --info: #79AEE0;
   --warn: #E8C15A;
-  --font: 'IBM Plex Sans', system-ui, sans-serif;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
@@ -196,17 +196,210 @@ main[hidden] { display: none; }
 .key { background:#2A2414; border:1px solid #6E5A22; color: var(--text); }
 .term { border-bottom: 1px dotted var(--muted); cursor: help; }
 footer { padding: 10px 18px 18px; color: var(--muted); font-size: 11.5px; }
+/* ===== 2026 refresh: polished terminal theme + overview dashboard ===== */
+body { font-feature-settings: 'cv11','ss01'; -webkit-font-smoothing: antialiased; background: radial-gradient(1200px 600px at 80% -10%, rgba(226,169,59,.06), transparent 60%), var(--bg); background-attachment: fixed; min-height: 100vh; }
+::selection { background: rgba(226,169,59,.35); }
+* { scrollbar-width: thin; scrollbar-color: #2A3A4B transparent; }
+button { border-radius: 8px; transition: border-color .15s, background-color .15s, color .15s, transform .05s; font-weight: 500; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button.primary { background: linear-gradient(180deg, #F0BA4E, #DDA032); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 4px 14px rgba(226,169,59,.18); }
+button.primary:hover { filter: brightness(1.06); }
+button.ghost:hover { background: var(--panel2); }
+button.buy:hover { background: #1C4735; } button.sell:hover { background: #55271F; }
+button.sm { padding: 3px 9px; font-size: 12px; }
+input[type=number], select { border-radius: 8px; background: #0C131A; }
+header { background: rgba(9,14,20,.86); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px); padding: 10px 16px; gap: 10px 14px; border-bottom-color: #1C2836; }
+.brandrow { display: flex; align-items: center; gap: 10px; }
+.logo { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 4px 12px rgba(226,169,59,.25)); }
+.brand { font-size: 17px; letter-spacing: -.01em; font-weight: 700; }
+.date { font-size: 12px; margin-top: 1px; padding-left: 40px; }
+.seg { border-radius: 10px; background: #0C131A; padding: 3px; gap: 2px; border-color: #1E2B39; }
+.seg button { border-radius: 7px; background: transparent; color: var(--muted); padding: 6px 12px; }
+.seg button:hover { color: var(--text); background: #16202B; }
+.seg button.on { background: var(--accent); color: #1A1305; box-shadow: 0 2px 8px rgba(226,169,59,.25); }
+.seg.sm button { padding: 3px 10px; font-size: 12px; }
+.clock { background: #0C131A; border: 1px solid #1E2B39; border-radius: 999px; padding: 5px 10px 5px 22px; position: relative; min-width: 0; }
+.clock::before { content: ''; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 3px rgba(76,195,138,.18); }
+.kpi { background: linear-gradient(180deg, #131C26, #101820); border-color: #1E2B39; border-radius: 10px; padding: 7px 12px; }
+.kpi .l { text-transform: uppercase; letter-spacing: .06em; font-size: 10px; font-weight: 600; }
+.kpi .v { font-size: 16px; }
+.panel { border-radius: 14px; border-color: #1E2B39; background: linear-gradient(180deg, #121B25 0%, #0F171F 100%); box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25); }
+.ph { background: transparent; border-bottom-color: #1A2633; padding: 11px 14px; }
+.ph h2 { font-size: 11.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #C9D4DE; }
+.pb { padding: 10px 12px; }
+th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: #7D8D9E; }
+td { border-bottom-color: #18232F; }
+tbody tr:hover td, table tr:hover td { background-color: rgba(255,255,255,.015); }
+.state { border-radius: 999px; font-weight: 500; }
+.mbox { border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.6); border-color: #253445; }
+#modal { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.coach { border-radius: 14px; }
+footer { text-align: center; }
+
+/* ===== overview ===== */
+#dashView { padding: 14px 16px 8px; max-width: 1760px; margin: 0 auto; }
+#dashView[hidden] { display: none; }
+body[data-view="dash"] #kpis { display: none; }
+.dtiles { display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+.dtile { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid #1E2B39; background: linear-gradient(180deg, #131D27, #0F171F); padding: 14px 16px 12px; min-height: 112px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.dtile.big { background: radial-gradient(400px 160px at 100% 0%, rgba(226,169,59,.14), transparent 70%), linear-gradient(180deg, #151F29, #0F171F); border-color: #2B3646; }
+.dtl { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dtv { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 6px; line-height: 1.1; position: relative; z-index: 1; }
+.dtile.big .dtv { font-size: 32px; }
+.dtv small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.dtv.sm { font-size: 18px; margin: 3px 0 0; }
+.dts { font-size: 12px; position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.dtsp { position: absolute; right: 14px; top: 40px; width: 34%; height: 34px; opacity: .95; }
+.dtile.big .dtsp { top: 14px; height: 44px; width: 40%; }
+.dsp { width: 100%; height: 100%; display: block; overflow: visible; }
+.dchip { font-family: var(--mono); font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: rgba(140,155,171,.12); white-space: nowrap; }
+.dchip.up { background: rgba(76,195,138,.13); } .dchip.down { background: rgba(240,112,95,.13); }
+.dmeter { flex: 1 1 100%; height: 6px; border-radius: 4px; background: #0B1218; overflow: hidden; margin-bottom: 4px; }
+.dmeter i { display: block; height: 100%; background: linear-gradient(90deg, #2C8A5E, var(--up)); border-radius: 4px; }
+.dmeter i.w { background: var(--warn); } .dmeter i.d { background: var(--down); }
+.dgrid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 12px; }
+.dc8 { grid-column: span 8; } .dc4 { grid-column: span 4; }
+.dgrid > .panel { display: flex; flex-direction: column; }
+.dgrid > .panel > .pb { flex: 1 1 auto; }
+.dsubrow { display: flex; gap: 14px; flex-wrap: wrap; } .dsubrow b { font-family: var(--mono); color: var(--text); font-weight: 600; }
+.dchartbox { position: relative; }
+svg.dchart { width: 100%; height: auto; display: block; }
+svg.dchart text { font-family: var(--mono); }
+.dax { font-size: 11px; fill: #6F8091; }
+.dend { font-size: 11.5px; fill: #E6EDF3; font-weight: 600; }
+.dhit { cursor: crosshair; }
+.dtip { position: absolute; top: 12px; pointer-events: none; background: rgba(11,17,24,.96); border: 1px solid #2A3A4B; border-radius: 10px; padding: 8px 10px; font-size: 12px; min-width: 170px; box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 3; }
+.dtip-h { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.dtip-r { display: flex; align-items: center; gap: 6px; padding: 1px 0; } .dtip-r i { width: 10px; height: 3px; border-radius: 2px; } .dtip-r span { flex: 1; color: #C9D4DE; } .dtip-r b { font-family: var(--mono); font-weight: 600; }
+.dmkbar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.dlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; margin: 2px 0 4px; color: #C9D4DE; }
+.dlg { display: inline-flex; align-items: center; gap: 6px; } .dlg i { width: 14px; height: 3px; border-radius: 2px; } .dlg b { font-family: var(--mono); font-weight: 600; }
+.drisk { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; padding: 9px 0; border-bottom: 1px solid #18232F; }
+.drl { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; grid-column: 1 / -1; }
+.drv { font-family: var(--mono); font-weight: 600; } .drv small { color: var(--muted); font-weight: 400; }
+.drbar { position: relative; height: 8px; border-radius: 5px; background: #0B1218; overflow: hidden; align-self: center; }
+.drbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #0aac23; }
+.drbar i.warn { background: #fbb315; } .drbar i.crit { background: #dc3c3d; } .drbar i.na { background: #3A4A5B; }
+.drtarget { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(230,237,243,.55); border-right: 1px dashed rgba(230,237,243,.55); background: rgba(230,237,243,.05); }
+.drs { font-size: 11px; font-weight: 600; min-width: 64px; text-align: right; }
+.drs.ok { color: #3FCF5A; } .drs.warn { color: #fbb315; } .drs.crit { color: #F06A6B; } .drs.na { color: var(--muted); }
+.dmini { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); padding-top: 10px; } .dmini b { font-family: var(--mono); color: var(--text); }
+.dact { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid #18232F; align-items: start; }
+.dact:last-child { border-bottom: none; }
+.dact p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #C9D4DE; }
+.dact .dgo { grid-column: 2; justify-self: start; padding: 2px 8px; font-size: 12px; color: var(--accent); border-color: transparent; }
+.dact .dgo:hover { border-color: var(--accent); }
+.dpri { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; margin-top: 1px; background: rgba(226,169,59,.15); color: var(--accent); white-space: nowrap; }
+.dpri.p1 { background: rgba(220,60,61,.16); color: #F57D7E; } .dpri.p2 { background: rgba(251,179,21,.14); color: #fbb315; } .dpri.p3 { background: rgba(51,140,237,.15); color: #6AAEF5; } .dpri.p4 { background: rgba(76,195,138,.14); color: var(--up); } .dpri.p5 { background: rgba(140,155,171,.12); color: var(--muted); }
+.droute { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-bottom: 14px; }
+.dport { font-weight: 700; font-size: 15px; } .dport.o { color: var(--accent); } .dport.d { color: var(--info); }
+.darrow { display: flex; flex-direction: column; align-items: center; color: #5A6B7C; font-size: 10.5px; font-family: var(--mono); gap: 2px; } .darrow svg { width: 100%; height: 12px; }
+.doppv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0C131A; border: 1px solid #1A2633; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+button.dfull { width: 100%; padding: 9px 12px; }
+.dpipe { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
+.dcol { background: #0C131A; border: 1px solid #1A2633; border-radius: 12px; padding: 8px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; }
+.dcolh { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 2px 2px 4px; } .dcolh b { font-family: var(--mono); color: var(--muted); }
+.dcard { text-align: left; display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 9px; background: linear-gradient(180deg, #16212C, #121B24); border: 1px solid #223040; border-radius: 10px; font-size: 12px; }
+.dcard:hover { border-color: var(--accent); }
+.dcr { display: flex; justify-content: space-between; gap: 6px; align-items: center; } .dcr b { font-weight: 600; } .dcr .muted { font-size: 11px; }
+.dcr span b { font-family: var(--mono); font-size: 11.5px; }
+.dtag { font-size: 10px; padding: 0 6px; border-radius: 999px; border: 1px solid #6E5A22; color: var(--warn); }
+.dprog { position: relative; height: 5px; border-radius: 3px; background: #0A1016; margin: 3px 0; }
+.dprog i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #2E5F8F, var(--info)); }
+.dprog.thin { height: 4px; margin: 6px 0 4px; } .dprog.thin i { background: var(--accent); }
+.dship { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--info); box-shadow: 0 0 0 3px rgba(121,174,224,.25); }
+.dnone { color: #3E4E5F; text-align: center; padding: 14px 0; font-size: 12px; }
+.dempty { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border: 1px dashed #2A3A4B; border-radius: 12px; } .dempty p { margin: 0; color: var(--muted); font-size: 13px; max-width: 60ch; }
+.dscnh { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin-bottom: 8px; }
+.dring { width: 64px; height: 64px; } .dringt { font-family: var(--mono); font-size: 13px; font-weight: 600; fill: #E6EDF3; }
+.dnewsbox { max-height: 330px; overflow-y: auto; }
+.dnews { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 8px 0 8px 10px; border-bottom: 1px solid #18232F; border-left: 2px solid #33475B; margin-left: 2px; }
+.dnews p { margin: 0; font-size: 12.3px; line-height: 1.5; color: #C9D4DE; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dnd { font-family: var(--mono); font-size: 10.5px; color: var(--muted); padding-top: 2px; }
+.dnews.haber { border-left-color: var(--info); } .dnews.ders { border-left-color: var(--accent); } .dnews.uyari { border-left-color: var(--down); } .dnews.kargo { border-left-color: var(--up); }
+@media (max-width: 1400px) { .dtiles { grid-template-columns: repeat(3, 1fr); } .dtile.big { grid-column: span 1; } }
+@media (max-width: 1180px) { .dc8, .dc4 { grid-column: 1 / -1; } .dpipe { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+@media (max-width: 720px) {
+  #dashView { padding: 10px 10px 6px; }
+  .dtiles { grid-template-columns: 1fr 1fr; gap: 8px; } .dtile.big { grid-column: 1 / -1; }
+  .dtile { min-height: 0; padding: 12px; } .dtv { font-size: 20px; } .dtile.big .dtv { font-size: 26px; } .dtile:not(.big) .dtsp { display: none; }
+  .dpipe { grid-template-columns: 1fr 1fr; }
+  .dempty { flex-direction: column; align-items: flex-start; }
+  header { padding: 8px 10px; } .date { padding-left: 0; }
+  .actions { margin-left: 0; justify-content: flex-start; }
+  .seg.nav { width: 100%; overflow-x: auto; } .seg.nav button { flex: 1 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+main th, #ledView th, #labView th, #mapCard th { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.dpipe > .dempty { grid-column: 1 / -1; }
+/* ===== all views ===== */
+main:not([hidden]), #dashView:not([hidden]), #mapView:not([hidden]), #ledView:not([hidden]), #labView:not([hidden]) { animation: vin .24s ease-out; }
+@keyframes vin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { main:not([hidden]), #dashView:not([hidden]), #mapView:not([hidden]), #ledView:not([hidden]), #labView:not([hidden]) { animation: none; } }
+main, #mapView, #ledView, #labView { max-width: 1760px; margin: 0 auto; }
+/* ledger */
+#ledTop { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1.5fr) minmax(380px,1fr); gap: 12px; align-items: stretch; }
+.ltiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.dtile.lt { min-height: 0; padding: 12px 14px; }
+.dtv.sm2 { font-size: 22px; margin: 4px 0; } .dtv.sm2 small { font-size: 12px; }
+.wf { display: grid; grid-template-columns: 150px minmax(0,1fr) 72px; gap: 10px; align-items: center; padding: 5px 0; font-size: 12.5px; }
+.wfn { color: #C9D4DE; } .wfv { font-family: var(--mono); font-weight: 600; text-align: right; font-size: 12px; }
+.wft { position: relative; height: 16px; background: #0B1218; border-radius: 4px; }
+.wft b { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
+.wft b.up { background: #2FA36E; } .wft b.down { background: #D2584A; }
+.wft b.upT { background: var(--accent); top: 0; bottom: 0; } .wft b.downT { background: #E0675A; top: 0; bottom: 0; }
+.wfz { position: absolute; top: -3px; bottom: -3px; width: 1px; background: #5A6B7C; }
+.wf.tot { border-top: 1px solid #223040; margin-top: 4px; padding-top: 9px; font-weight: 600; }
+#ledView .lrow.sel td { background: rgba(226,169,59,.08); } #ledView .lrow.sel td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+#ledDet { position: relative; }
+#ledView > .panel { position: sticky; top: 140px; }
+@media (max-width: 1100px) { #ledTop { grid-template-columns: 1fr; } #ledView > .panel { position: static; } }
+/* map */
+#mapWrap { border-radius: 14px; border-color: #1E2B39; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+#mapViews { background: rgba(9,14,20,.8); padding: 3px; border-radius: 10px; border: 1px solid #1E2B39; gap: 2px; backdrop-filter: blur(6px); }
+#mapViews button { border: none; background: transparent; color: var(--muted); }
+#mapViews button.on { color: #1A1305; }
+#mapLegend { background: rgba(9,14,20,.85); border-color: #1E2B39; border-radius: 10px; backdrop-filter: blur(6px); }
+#mapCard { border-radius: 14px; border-color: #1E2B39; background: linear-gradient(180deg, #121B25, #0F171F); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+#mapCard h3 { font-size: 18px; letter-spacing: -.01em; }
+#mapCard h4 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+.fstats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: #0C131A; border: 1px solid #1A2633; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.fvoy { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; margin-bottom: 6px; padding: 8px 10px; background: #0C131A; border: 1px solid #1A2633; border-radius: 10px; font-size: 12px; }
+.fvoy:hover { border-color: var(--accent); }
+.fports tr { cursor: pointer; } .fports tr:hover td { background: rgba(255,255,255,.03); } .fports td { padding: 6px 4px; }
+.fdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; } .fdot.o { background: #E2A93B; } .fdot.d { background: #79AEE0; }
+.fhow { margin-top: 14px; font-size: 12.5px; color: var(--muted); } .fhow summary { cursor: pointer; color: var(--text); font-weight: 500; }
+/* lab */
+#labView > .lcol { position: sticky; top: 140px; align-self: start; }
+svg.labc { background: #0C131A; border: 1px solid #1A2633; border-radius: 12px; }
+@media (max-width: 1100px) { #labView > .lcol { position: static; } }
+/* modals */
+.stat { background: #0C131A; border: 1px solid #1A2633; border-radius: 10px; padding: 10px 14px; }
+.stat .l { text-transform: uppercase; letter-spacing: .06em; font-size: 10px; font-weight: 600; }
+.mbox h3 { font-size: 22px; letter-spacing: -.01em; }
+.mbox h4 { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
+.mbox dl { padding: 4px 0; } .mbox dt { color: var(--accent); }
+.hintItem { border-bottom-color: #1A2633; }
+@media (max-width: 720px) { .ltiles { grid-template-columns: repeat(2, minmax(0,1fr)); } .wf { grid-template-columns: 96px minmax(0,1fr) 62px; font-size: 12px; } .fstats { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 720px) {
+  header { position: static; }
+  .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .kpi { padding: 6px 10px; } .kpi .v { font-size: 14px; }
+  #mapSvg { height: 62vh; min-height: 380px; }
+  .actions button { padding: 5px 9px; font-size: 12px; }
+}
+
 </style>
 </head>
 <body>
 <header>
   <div>
-    <div class="brand" data-i18n="brand">Tahıl <span>Masası</span></div>
+    <div class="brandrow"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#E2A93B"/><path d="M16 6v20M16 11c-3 0-5-2-5-4 3 0 5 2 5 4zm0 0c3 0 5-2 5-4-3 0-5 2-5 4zm0 5c-3 0-5-2-5-4 3 0 5 2 5 4zm0 0c3 0 5-2 5-4-3 0-5 2-5 4zm0 5c-3 0-5-2-5-4 3 0 5 2 5 4zm0 0c3 0 5-2 5-4-3 0-5 2-5 4z" fill="none" stroke="#1A1305" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="brand" data-i18n="brand">Tahıl <span>Masası</span></div></div>
     <div class="date" id="dateLbl">—</div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="actions">
-    <div class="seg" role="tablist"><button id="vDesk" class="on" role="tab" data-i18n="vDesk">Masa</button><button id="vMap" role="tab" data-i18n="vMap">Harita</button><button id="vLed" role="tab" data-i18n="vLed">Defter</button><button id="vLab" role="tab" data-i18n="vLab">Laboratuvar</button></div>
+    <div class="seg nav" role="tablist"><button id="vDash" role="tab" data-i18n="vDash">Genel bakış</button><button id="vDesk" class="on" role="tab" data-i18n="vDesk">Masa</button><button id="vMap" role="tab" data-i18n="vMap">Harita</button><button id="vLed" role="tab" data-i18n="vLed">Defter</button><button id="vLab" role="tab" data-i18n="vLab">Laboratuvar</button></div>
     <span class="clock" id="clock">—</span>
     <button id="btnPause" class="ghost" title="Gün içi canlı fiyat akışını durdur ya da başlat (kısayol: Space)">Akışı durdur</button>
     <button id="btnEnd" class="primary" title="Günü kapat: borsa uzlaşma fiyatları, teminat, gemiler ve olaylar işlenir" data-i18n="btnEnd">Günü bitir</button>
@@ -219,6 +412,23 @@ footer { padding: 10px 18px 18px; color: var(--muted); font-size: 11.5px; }
     <button id="btnLang" class="ghost" title="Dil / Language">EN</button>
   </div>
 </header>
+
+<section id="dashView" hidden>
+  <div class="dtiles" id="dTiles"></div>
+  <div class="dgrid">
+    <section class="panel dc8"><div class="ph"><h2 data-i18n="dEq">Özkaynak eğrisi</h2><span class="sub dsubrow" id="dEqSub"></span></div><div class="pb dchartbox" id="dEqChart"></div></section>
+    <section class="panel dc4"><div class="ph"><h2 data-i18n="dRisk">Risk panosu</h2><span class="sub" data-i18n="sRisk">yönetim kurulu çerçevesi</span></div><div class="pb" id="dRisk"></div></section>
+    <section class="panel dc8"><div class="ph"><h2 data-i18n="dMk">Piyasa</h2><span class="sub" id="dMkSub"></span></div><div class="pb">
+      <div class="dmkbar"><div class="seg sm"><button data-dmk="fut" data-i18n="dMkF">Vadeli</button><button data-dmk="fob" data-i18n="dMkO">FOB menşeler</button></div><div class="seg sm"><button data-drng="10">10G</button><button data-drng="20">20G</button><button data-drng="40">40G</button></div></div>
+      <div class="dlegend" id="dMkLegend"></div><div class="dchartbox" id="dMkChart"></div></div></section>
+    <section class="panel dc4"><div class="ph"><h2 data-i18n="dAct">Sıradaki adımlar</h2><span class="sub" data-i18n="dActS">masanın durumuna göre</span></div><div class="pb" id="dActions"></div></section>
+    <section class="panel dc8"><div class="ph"><h2 data-i18n="dPipe">Kargo akışı</h2><span class="sub" id="dPipeSub"></span></div><div class="pb"><div class="dpipe" id="dPipe"></div></div></section>
+    <section class="panel dc4"><div class="ph"><h2 data-i18n="dOpp">Günün fırsatı</h2><span class="sub" data-i18n="dOppS">en iyi teklif → talep eşleşmesi</span></div><div class="pb" id="dOpp"></div></section>
+    <section class="panel dc4"><div class="ph"><h2 data-i18n="hScn">Görev</h2><span class="sub" id="dScnSub"></span></div><div class="pb" id="dScn"></div></section>
+    <section class="panel dc4"><div class="ph"><h2 data-i18n="dBook">Açık pozisyonlar</h2><span class="sub" id="dBookSub"></span></div><div class="pb scroll" id="dBook"></div></section>
+    <section class="panel dc4"><div class="ph"><h2 data-i18n="dNews">Son haberler</h2><button class="ghost sm" data-spot="#logPanel" data-i18n="dAll">Tümü</button></div><div class="pb dnewsbox" id="dNews"></div></section>
+  </div>
+</section>
 
 <main>
   <div class="col">
@@ -311,6 +521,7 @@ footer { padding: 10px 18px 18px; color: var(--muted); font-size: 11.5px; }
   </div>
 </main>
 <section id="ledView" hidden>
+  <div id="ledTop"></div>
   <div class="lcol">
     <section class="panel"><div class="ph"><h2 data-i18n="hLedC">Kargo kâr-zarar defteri</h2><span class="sub" data-i18n="sLedC">alıştan teslime, her kargonun gelir ve gideri · satıra tıkla</span></div><div class="pb"><div class="scroll"><table id="tLedC"></table></div></div></section>
     <section class="panel"><div class="ph"><h2 data-i18n="hDeals">Kapanan işlemler</h2><span class="sub" data-i18n="sDeals">vadeli, opsiyon ve forward · giriş-çıkış ve sonuç</span></div><div class="pb"><div class="scroll" style="max-height:340px"><table id="tDeals"></table></div><p class="hint" id="dealSum" style="margin:8px 2px 0"></p></div></section>
@@ -348,6 +559,7 @@ footer { padding: 10px 18px 18px; color: var(--muted); font-size: 11.5px; }
 <div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 
 <script src="map.js"></script>
+<script src="dash.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
 <script>
 // ===== MOTOR (DOM kullanmaz) =====
@@ -487,6 +699,7 @@ function seedHx(){
   for(let i=0;i<40;i++){ e*=1+0.014*randn(); cb+=0.1*(-18-cb)+1.6*randn(); const f={};
     for(const o in ORIG){ B[o]+=0.15*(ORIG[o].b0-B[o])+0.7*randn(); f[o]=REF_USD+(ORIG[o].beta||1)*(e-REF_USD)+B[o]; }
     S.hx.push({e, c:e+cb, f}); }
+  { const last=S.hx[S.hx.length-1], now=hxPoint(), de=now.e-last.e, dc=now.c-last.c; for(const p of S.hx){ p.e+=de; p.c+=dc; for(const o in p.f) p.f[o]+=now.f[o]-last.f[o]; } }
 }
 function hedgeStats(o, inst){
   const h=(S.hx||[]).slice(-40); if(h.length<8) return null;
@@ -1606,11 +1819,11 @@ function labRun(){
 }
 const LAB_S=[{k:'un',c:'#8A9BAC',dash:'5 4',n:LL('Korumasız','Unhedged')},{k:'fut',c:'#5AA9E6',n:LL('Vadeli short','Futures short')},{k:'put',c:'#3FB37F',n:LL('Put al','Long put')},{k:'col',c:'#E2A93B',n:LL('Collar (put al + call sat)','Collar (long put + short call)')}];
 function labChart(title,arrs,day,D,opts){
-  const W=620,H=opts.h||200,pl=62,pr=12,pt=22,pb=22;
+  const lbx=document.getElementById('labCharts'), W=Math.max(360, lbx&&lbx.clientWidth ? Math.round(lbx.clientWidth-24) : 620),H=opts.h||200,pl=62,pr=12,pt=22,pb=22;
   let lo=Infinity,hi=-Infinity; for(const a of arrs) for(let d=0;d<=D;d++){ lo=Math.min(lo,a.v[d]); hi=Math.max(hi,a.v[d]); }
-  if(opts.zero){ lo=Math.min(lo,0); hi=Math.max(hi,0); } if(hi-lo<1e-9){hi+=1;lo-=1;} const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  if(opts.marks) for(const m of opts.marks){ lo=Math.min(lo,m.v); hi=Math.max(hi,m.v); } if(opts.zero){ lo=Math.min(lo,0); hi=Math.max(hi,0); } if(hi-lo<1e-9){hi+=1;lo-=1;} const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
   const X=d=>pl+d/D*(W-pl-pr), Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
-  let g=`<svg class="labc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><text x="${pl}" y="14" font-size="12" font-weight="600" fill="#DCE4EC">${title}</text>`;
+  let g=`<svg class="labc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><text x="${pl}" y="14" font-size="13" font-weight="600" fill="#E6EDF3">${title}</text>`;
   const step=(()=>{ const r=(hi-lo)/4, p=Math.pow(10,Math.floor(Math.log10(r))); return [1,2,5,10].map(m=>m*p).find(v=>v>=r)||r; })();
   for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){ const z=Math.abs(v)<step/2; g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${z&&opts.zero?'#4A5B6B':'#1F2C38'}"/><text x="${pl-5}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#8A9BAC">${opts.fmt(z&&opts.zero?0:v)}</text>`; }
   const tk=D<=20?5:D<=45?10:D<=90?15:30; for(let d=0;d<=D;d+=tk) g+=`<text x="${X(d)}" y="${H-6}" text-anchor="${d===0?'start':d===D?'end':'middle'}" font-size="10" fill="#8A9BAC">${L('gün','day')} ${d}</text>`;
@@ -1715,8 +1928,8 @@ function balance(force){
   flex.forEach((f,i)=>{ (best>>i&1?cM:cL).appendChild(f); });
 }
 let balT=null; addEventListener('resize',()=>{ clearTimeout(balT); balT=setTimeout(()=>balance(true),200); });
-function render(){ renderLab(); renderProfile(); renderLedger(); renderScn(); renderHeader(); renderFutures(); renderHc(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderPhysical(); renderFreight(); renderCargos(); renderRisk(); renderLog(); renderCoach(); balance(false); applyMarks(); if(VIEW==='harita' && window.mapRender) mapRender(); }
-function renderTick(){ renderProfile(); renderLedger(); renderHeader(); renderFutures(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderRisk(); applyMarks(); }
+function render(){ renderLab(); renderProfile(); renderLedger(); renderScn(); renderHeader(); renderFutures(); renderHc(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderPhysical(); renderFreight(); renderCargos(); renderRisk(); renderLog(); renderCoach(); balance(false); applyMarks(); renderDash(); if(VIEW==='harita' && window.mapRender) mapRender(); }
+function renderTick(){ renderProfile(); renderLedger(); renderHeader(); renderFutures(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderRisk(); applyMarks(); renderDashTick(); }
 
 function openModal(html){ $('#mbox').innerHTML=html; $('#modal').classList.add('open'); const b=$('#mbox').querySelector('button'); if(b) b.focus(); }
 function closeModal(){ $('#modal').classList.remove('open'); }
@@ -1846,7 +2059,7 @@ function cardHTML(){
    <h4>${L('Çalışman gerekenler','What to work on')}</h4>${tips.map(t=>`<p>• ${t}</p>`).join('')}
    <div class="mfoot"><button data-close>${L('Kapat','Close')}</button></div>`; }
 
-const I18N={"vLab":["Laboratuvar","Lab"],"hLab":["Hedge laboratuvarı","Hedge lab"],"sLab":["aynı kargo, dört strateji, aynı fiyat yolu","same cargo, four strategies, same price path"],"lLabSc":["Olay","Event"],"lLabQ":["Ton","Tonnes"],"lLabD":["Tutma süresi","Holding period"],"lLabDg":["gün","days"],"lLabE":["Opsiyon vadesi","Option expiry"],"bLabNew":["Yeni fiyat yolu","New price path"],"pLab":["Vadeli short: malın tamamı kadar lot satılır, her gün teminat çağrısı ya da iadesi olur. Put: malın tamamı kadar put alınır, prim peşin ödenir. Collar: aynı miktarda put alınır, call satılır; satılan call için teminat bağlanır. Fiziki mal referans vadeliyle birebir hareket eder (beta 1), komisyonlar dahil, kur sabit. Tutma süresi opsiyon vadesini aşarsa opsiyon vadede içsel değeriyle kapanır ve mal korumasız kalır; vadeli hedge ise maliyetsiz roll edilmiş sayılır.","Futures short: lots equal to all the grain, with daily margin calls or refunds. Put: puts on all the grain, premium paid up front. Collar: the same puts plus short calls; margin is posted on the short calls. Physical moves one-for-one with the reference futures (beta 1), fees included, FX held constant. If the holding period runs past option expiry, the options settle at intrinsic value and the grain is unprotected after that; the futures hedge is assumed rolled at no cost."],"hLabC":["Gün gün sonuç","Day by day"],"sLabC":["gri: korumasız · mavi: vadeli · yeşil: put · turuncu: collar","grey: unhedged · blue: futures · green: put · amber: collar"],"hProf":["Kâr-zarar eğrisi · canlı","Live P&L curve"],"vLed":["Defter","Ledger"],"hLedC":["Kargo kâr-zarar defteri","Cargo P&L ledger"],"sLedC":["alıştan teslime, her kargonun gelir ve gideri · satıra tıkla","purchase to delivery, revenue and costs per cargo · click a row"],"hDeals":["Kapanan işlemler","Closed trades"],"sDeals":["vadeli, opsiyon ve forward · giriş-çıkış ve sonuç","futures, options and forwards · entry, exit and result"],"hFills":["Tüm emirler","All fills"],"sFills":["gerçekleşen her alım ve satım","every executed buy and sell"],"hLedD":["Kargo detayı","Cargo detail"],"sLedD":["gelir-gider tablosu ve geçmiş","P&L statement and timeline"],"hHc":["Hedge oranı hesaplayıcı","Hedge ratio calculator"],"sHc":["son 40 günün fiyat hareketlerinden","from the last 40 days of prices"],"lHcO":["Menşe","Origin"],"lHcT":["Ton","Tonnes"],"brand": ["Tahıl <span>Masası</span>", "Grain <span>Desk</span>"], "vDesk": ["Masa", "Desk"], "vMap": ["Harita", "Map"], "btnEnd": ["Günü bitir", "End day"], "btnHint": ["İpucu", "Hint"], "btnTut": ["Rehber", "Guide"], "btnHelp": ["Nasıl oynanır", "How to play"], "btnGloss": ["Sözlük", "Glossary"], "btnCard": ["Karne", "Scorecard"], "btnNew": ["Yeni oyun", "New game"], "hEur": ["Euronext ekmeklik buğday · €/t", "Euronext milling wheat · €/t"], "hOpt": ["Euronext opsiyon zinciri · prim €/t", "Euronext option chain · premium €/t"], "lVade": ["Vade", "Month"], "pOpt": ["Delta: vadeli fiyat 1 €/t oynadığında primin ne kadar oynadığı; aynı zamanda opsiyonun kaç ton vadeliye denk geldiği. Satırın rengi ortadaki kullanım fiyatının piyasaya en yakın (ATM) olduğunu gösterir.", "Delta: how much the premium moves for a 1 €/t futures move, and how many tonnes of futures the option is worth. The highlighted row is the strike nearest the market (ATM)."], "hCbt": ["CBOT buğday · sent/bushel", "CBOT wheat · cents/bushel"], "hMac": ["Piyasa göstergeleri", "Market indicators"], "hPos": ["Vadeli ve opsiyon pozisyonları", "Futures and option positions"], "sPos": ["vadelide gün içi K/Z, opsiyonda toplam K/Z", "intraday P&amp;L on futures, total on options"], "hOff": ["FOB teklifleri · satıcılar", "FOB offers · sellers"], "sOff": ["bugün geçerli · $/t · menşe limanında gemide teslim", "valid today · $/t · free on board at origin"], "hBid": ["CFR talepleri · alıcılar", "CFR bids · buyers"], "sBid": ["bugün geçerli · $/t · navlun dahil varış limanında", "valid today · $/t · cost and freight to destination"], "hFr": ["Navlun ekranı · $/t", "Freight · $/t"], "hScn": ["Görev", "Objectives"], "hCg": ["Kargolarım", "My cargoes"], "hRisk": ["Risk ve limitler", "Risk and limits"], "sRisk": ["yönetim kurulu çerçevesi", "board risk framework"], "hFx": ["Kur hedge’i · EUR/USD forward", "FX hedge · EUR/USD forward"], "lFx": ["Tutar (milyon €)", "Amount (€ million)"], "hLog": ["Haberler ve masa defteri", "News and desk log"], "sLog": ["turuncu çizgili notlar derstir", "amber-striped notes are lessons"], "mvA": ["Akdeniz", "Mediterranean"], "mvK": ["Karadeniz", "Black Sea"], "mvD": ["Dünya", "World"], "lg1": ["Menşe limanı (satıcılar)", "Origin port (sellers)"], "lg2": ["Varış limanı (alıcılar)", "Destination port (buyers)"], "lg3": ["Senin gemin", "Your vessel"], "lg4": ["Boğaz ve kanal", "Strait or canal"], "lg5": ["Boşaltmadaki gemin", "Your vessel discharging"], "lg6": ["Sıkışık liman", "Congested port"], "foot": ["Fiyatlar, navlun, mesafeler ve olaylar öğretim amaçlı kurgudur; gerçek piyasa verisi değildir.", "Prices, freight, distances and events are fictional, for training; this is not market data."]};
+const I18N={"vDash":["Genel bakış","Overview"],"dEq":["Özkaynak eğrisi","Equity curve"],"dRisk":["Risk panosu","Risk monitor"],"dMk":["Piyasa","Market"],"dMkF":["Vadeli","Futures"],"dMkO":["FOB menşeler","FOB origins"],"dAct":["Sıradaki adımlar","Next moves"],"dActS":["masanın durumuna göre","based on your book"],"dPipe":["Kargo akışı","Cargo pipeline"],"dOpp":["Günün fırsatı","Today’s best trade"],"dOppS":["en iyi teklif → talep eşleşmesi","best offer → bid match"],"dBook":["Açık pozisyonlar","Open positions"],"dNews":["Son haberler","Latest news"],"dAll":["Tümü","All"],"vLab":["Laboratuvar","Lab"],"hLab":["Hedge laboratuvarı","Hedge lab"],"sLab":["aynı kargo, dört strateji, aynı fiyat yolu","same cargo, four strategies, same price path"],"lLabSc":["Olay","Event"],"lLabQ":["Ton","Tonnes"],"lLabD":["Tutma süresi","Holding period"],"lLabDg":["gün","days"],"lLabE":["Opsiyon vadesi","Option expiry"],"bLabNew":["Yeni fiyat yolu","New price path"],"pLab":["Vadeli short: malın tamamı kadar lot satılır, her gün teminat çağrısı ya da iadesi olur. Put: malın tamamı kadar put alınır, prim peşin ödenir. Collar: aynı miktarda put alınır, call satılır; satılan call için teminat bağlanır. Fiziki mal referans vadeliyle birebir hareket eder (beta 1), komisyonlar dahil, kur sabit. Tutma süresi opsiyon vadesini aşarsa opsiyon vadede içsel değeriyle kapanır ve mal korumasız kalır; vadeli hedge ise maliyetsiz roll edilmiş sayılır.","Futures short: lots equal to all the grain, with daily margin calls or refunds. Put: puts on all the grain, premium paid up front. Collar: the same puts plus short calls; margin is posted on the short calls. Physical moves one-for-one with the reference futures (beta 1), fees included, FX held constant. If the holding period runs past option expiry, the options settle at intrinsic value and the grain is unprotected after that; the futures hedge is assumed rolled at no cost."],"hLabC":["Gün gün sonuç","Day by day"],"sLabC":["gri: korumasız · mavi: vadeli · yeşil: put · turuncu: collar","grey: unhedged · blue: futures · green: put · amber: collar"],"hProf":["Kâr-zarar eğrisi · canlı","Live P&L curve"],"vLed":["Defter","Ledger"],"hLedC":["Kargo kâr-zarar defteri","Cargo P&L ledger"],"sLedC":["alıştan teslime, her kargonun gelir ve gideri · satıra tıkla","purchase to delivery, revenue and costs per cargo · click a row"],"hDeals":["Kapanan işlemler","Closed trades"],"sDeals":["vadeli, opsiyon ve forward · giriş-çıkış ve sonuç","futures, options and forwards · entry, exit and result"],"hFills":["Tüm emirler","All fills"],"sFills":["gerçekleşen her alım ve satım","every executed buy and sell"],"hLedD":["Kargo detayı","Cargo detail"],"sLedD":["gelir-gider tablosu ve geçmiş","P&L statement and timeline"],"hHc":["Hedge oranı hesaplayıcı","Hedge ratio calculator"],"sHc":["son 40 günün fiyat hareketlerinden","from the last 40 days of prices"],"lHcO":["Menşe","Origin"],"lHcT":["Ton","Tonnes"],"brand": ["Tahıl <span>Masası</span>", "Grain <span>Desk</span>"], "vDesk": ["Masa", "Desk"], "vMap": ["Harita", "Map"], "btnEnd": ["Günü bitir", "End day"], "btnHint": ["İpucu", "Hint"], "btnTut": ["Rehber", "Guide"], "btnHelp": ["Nasıl oynanır", "How to play"], "btnGloss": ["Sözlük", "Glossary"], "btnCard": ["Karne", "Scorecard"], "btnNew": ["Yeni oyun", "New game"], "hEur": ["Euronext ekmeklik buğday · €/t", "Euronext milling wheat · €/t"], "hOpt": ["Euronext opsiyon zinciri · prim €/t", "Euronext option chain · premium €/t"], "lVade": ["Vade", "Month"], "pOpt": ["Delta: vadeli fiyat 1 €/t oynadığında primin ne kadar oynadığı; aynı zamanda opsiyonun kaç ton vadeliye denk geldiği. Satırın rengi ortadaki kullanım fiyatının piyasaya en yakın (ATM) olduğunu gösterir.", "Delta: how much the premium moves for a 1 €/t futures move, and how many tonnes of futures the option is worth. The highlighted row is the strike nearest the market (ATM)."], "hCbt": ["CBOT buğday · sent/bushel", "CBOT wheat · cents/bushel"], "hMac": ["Piyasa göstergeleri", "Market indicators"], "hPos": ["Vadeli ve opsiyon pozisyonları", "Futures and option positions"], "sPos": ["vadelide gün içi K/Z, opsiyonda toplam K/Z", "intraday P&amp;L on futures, total on options"], "hOff": ["FOB teklifleri · satıcılar", "FOB offers · sellers"], "sOff": ["bugün geçerli · $/t · menşe limanında gemide teslim", "valid today · $/t · free on board at origin"], "hBid": ["CFR talepleri · alıcılar", "CFR bids · buyers"], "sBid": ["bugün geçerli · $/t · navlun dahil varış limanında", "valid today · $/t · cost and freight to destination"], "hFr": ["Navlun ekranı · $/t", "Freight · $/t"], "hScn": ["Görev", "Objectives"], "hCg": ["Kargolarım", "My cargoes"], "hRisk": ["Risk ve limitler", "Risk and limits"], "sRisk": ["yönetim kurulu çerçevesi", "board risk framework"], "hFx": ["Kur hedge’i · EUR/USD forward", "FX hedge · EUR/USD forward"], "lFx": ["Tutar (milyon €)", "Amount (€ million)"], "hLog": ["Haberler ve masa defteri", "News and desk log"], "sLog": ["turuncu çizgili notlar derstir", "amber-striped notes are lessons"], "mvA": ["Akdeniz", "Mediterranean"], "mvK": ["Karadeniz", "Black Sea"], "mvD": ["Dünya", "World"], "lg1": ["Menşe limanı (satıcılar)", "Origin port (sellers)"], "lg2": ["Varış limanı (alıcılar)", "Destination port (buyers)"], "lg3": ["Senin gemin", "Your vessel"], "lg4": ["Boğaz ve kanal", "Strait or canal"], "lg5": ["Boşaltmadaki gemin", "Your vessel discharging"], "lg6": ["Sıkışık liman", "Congested port"], "foot": ["Fiyatlar, navlun, mesafeler ve olaylar öğretim amaçlı kurgudur; gerçek piyasa verisi değildir.", "Prices, freight, distances and events are fictional, for training; this is not market data."]};
 const I18N_TITLE={btnPause:['Gün içi canlı fiyat akışını durdur ya da başlat (kısayol: Space)','Pause or resume the live intraday price feed (shortcut: Space)'],btnEnd:['Günü kapat: borsa uzlaşma fiyatları, teminat, gemiler ve olaylar işlenir','Close the day: settlement, margin, ships and events are processed'],btnHint:['Şu anki duruma göre ne yapman gerektiğini söyler','Tells you what to do given your current book'],btnTut:['Dersler: temel, opsiyon, çapraz hedge, EFP','Lessons: basics, options, cross hedge, EFP']};
 function applyStatic(){
   document.documentElement.lang=LANG;
@@ -1887,9 +2100,10 @@ document.addEventListener('click', e=>{
   const t=e.target.closest('button'); if(!t) return;
   if(t.dataset.close!==undefined || t===$('#modal')){ closeModal(); return; }
   if(t.dataset.tut){ const a=t.dataset.tut; if(a==='tip'){ tutTip=true; } else if(a==='min'){ S.tut.min=true; } else if(a==='max'){ S.tut.min=false; } else if(a==='off'){ S.tut.on=false; } else { const LS=getLesson(); if(LS[S.tut.i]&&LS[S.tut.i].last){ S.st.lessons=Object.assign(S.st.lessons||{},{[S.tut.lesson||'temel']:true}); } S.tut.i++; tutTip=false; } save(); render(); return; }
-  if(t.dataset.tutstart!==undefined){ S.tut={on:t.dataset.tutstart==='1', lesson:'temel', i:0, mark:S.day}; if(S.scn) S.scn.fresh=false; closeModal(); save(); render(); return; }
+  if(t.dataset.tutstart!==undefined){ S.tut={on:t.dataset.tutstart==='1', lesson:'temel', i:0, mark:S.day}; if(S.scn) S.scn.fresh=false; closeModal(); save(); if(S.tut.on) setViewMode('masa'); else setViewMode('dash'); return; }
   if(t.dataset.spot){ closeModal(); if(VIEW!=='masa') setViewMode('masa'); spot(t.dataset.spot, 4500); return; }
   if(t.id==='btnLang'){ LANG=LANG==='en'?'tr':'en'; try{ localStorage.setItem('tahil-masasi-lang',LANG); }catch(e){} applyStatic(); render(); save(); if($('#modal').classList.contains('open')) closeModal(); return; }
+  if(t.id==='vDash'){ setViewMode('dash'); return; }
   if(t.id==='vDesk'){ setViewMode('masa'); return; }
   if(t.id==='vMap'){ setViewMode('harita'); return; }
   if(t.id==='vLed'){ setViewMode('defter'); return; }
@@ -1901,7 +2115,7 @@ document.addEventListener('click', e=>{
   if(t.dataset.lab){ closeModal(); LAB.sc=t.dataset.lab; setViewMode('lab'); return; }
   if(t.id==='btnHint'){ hintModal(); save(); return; }
   if(t.id==='btnTut'){ lessonModal(); return; }
-  if(t.dataset.lesson){ S.tut={on:true, lesson:t.dataset.lesson, i:0, mark:S.day, mark0:S.day}; tutShown=-1; closeModal(); save(); render(); return; }
+  if(t.dataset.lesson){ S.tut={on:true, lesson:t.dataset.lesson, i:0, mark:S.day, mark0:S.day}; tutShown=-1; closeModal(); save(); if(VIEW!=='masa') setViewMode('masa'); else render(); return; }
   if(t.dataset.hc){ const id=hedgeMonth(t.dataset.hc); trade(id, -(+t.dataset.lots)); save(); render(); return; }
   if(t.id==='btnHelp2'){ openModal(helpHTML().replace(L('Masaya geç','Go to the desk'),L('Senaryoya dön','Back to scenario')).replace('data-close','id="btnScnBack"')); return; }
   if(t.id==='btnScnBack'){ scnModal(); return; }
@@ -1946,8 +2160,9 @@ render();
 balance(true);
 if(fresh || (S.scn && S.scn.fresh)) scnModal();
 setInterval(()=>{ if(!paused && !S.over && S.tick<TICKS){ stepTick(); renderTick(); if(VIEW==='harita' && window.mapTick) mapTick(); } }, 1000);
-function setViewMode(v){ VIEW=v; $('main').hidden = v!=='masa'; $('#mapView').hidden = v!=='harita'; $('#ledView').hidden = v!=='defter'; $('#labView').hidden = v!=='lab'; $('#vLab').classList.toggle('on',v==='lab'); if(v!=='lab' && LAB.timer){ clearInterval(LAB.timer); LAB.timer=null; } if(v==='lab'){ LAB.run=null; LAB.day=0; } $('#vDesk').classList.toggle('on',v==='masa'); $('#vMap').classList.toggle('on',v==='harita'); $('#vLed').classList.toggle('on',v==='defter'); $('#coach').style.display = v==='masa'?'':'none'; render(); }
+function setViewMode(v){ VIEW=v; document.body.dataset.view=v; try{ localStorage.setItem('tahil-masasi-view',v); }catch(e){} $('#dashView').hidden = v!=='dash'; $('#vDash').classList.toggle('on',v==='dash'); $('main').hidden = v!=='masa'; $('#mapView').hidden = v!=='harita'; $('#ledView').hidden = v!=='defter'; $('#labView').hidden = v!=='lab'; $('#vLab').classList.toggle('on',v==='lab'); if(v!=='lab' && LAB.timer){ clearInterval(LAB.timer); LAB.timer=null; } if(v==='lab'){ LAB.run=null; LAB.day=0; } $('#vDesk').classList.toggle('on',v==='masa'); $('#vMap').classList.toggle('on',v==='harita'); $('#vLed').classList.toggle('on',v==='defter'); $('#coach').style.display = v==='masa'?'':'none'; render(); if(v==='masa') balance(true); window.scrollTo(0,0); }
 if(window.mapInit) mapInit();
+{ let v0=null; try{ v0=localStorage.getItem('tahil-masasi-view'); }catch(e){} if(!['dash','masa','harita','defter','lab'].includes(v0)) v0='dash'; if(S.tut && S.tut.on && !S.tut.min && !S.over) v0='masa'; setViewMode(v0); }
 initStore();
 </script>
 </body>
