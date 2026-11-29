@@ -24,21 +24,17 @@ function spark(arr, color, w, h){
 }
 function chip(x, d, unit){ const c=sgn(x); return `<span class="dchip ${c}">${x>0.00001?'▲':x<-0.00001?'▼':'■'} ${signed(x,d)}${unit||''}</span>`; }
 
-// ---------- hero tiles ----------
+// ---------- hero band ----------
 function dashTiles(){
   const eq=equity(), pl=eq-START_EQ, prev=S.eqHist[S.eqHist.length-1]||START_EQ, dpl=eq-prev;
   const head=freeCash(), cap=START_EQ+LINE, hu=Math.max(0,Math.min(1,head/cap));
-  const fid=frontId(), fp=price(fid), fprev=S.hist[S.hist.length-1], fch=fp-fprev;
-  const fxch=S.FX-S.fxOpen;
-  const eqArr=S.eqHist.concat([eq]), pxArr=S.hist.slice(-30).concat([fp]);
-  const tiles=[
-    {l:L('Özkaynak','Equity'), v:fmtM(eq), s:chip(pl/1e6,2,' M$')+` <span class="muted">${L('başlangıca göre','vs start')}</span>`, sp:spark(eqArr.length>2?eqArr:[START_EQ,START_EQ,eq], DC.amber), big:true},
-    {l:L('Bugünkü K/Z','Today’s P&amp;L'), v:`<span class="${sgn(dpl)}">${(dpl>=0?'+':'')+fmtM(dpl)}</span>`, s:`<span class="muted">${L('Toplam','Total')}</span> <b class="${sgn(pl)}">${(pl>=0?'+':'')+fmtM(pl)}</b>`},
-    {l:L('Kullanılabilir nakit','Free liquidity'), v:fmtM(head), s:`<div class="dmeter"><i class="${hu<.2?'d':hu<.35?'w':''}" style="width:${(hu*100).toFixed(1)}%"></i></div><span class="muted">${L('kasa + banka hattı − taahhütler','cash + bank line − commitments')}</span>`},
-    {l:L('Ön vade · ','Front month · ')+labelOf(fid), v:fmtN(fp,2)+' <small>€/t</small>', s:chip(fch,2)+` <span class="muted">${L('dünkü uzlaşmaya göre','vs last settle')}</span>`, sp:spark(pxArr, DC.blue)},
-    {l:'EUR/USD', v:fmtN(S.FX,4), s:chip(fxch*1e4,0,' pip')+` <span class="muted">${L('gün içi','intraday')}</span>`}
-  ];
-  dq('#dTiles').innerHTML=tiles.map(t=>`<div class="dtile${t.big?' big':''}"><div class="dtl">${t.l}</div><div class="dtv">${t.v}</div><div class="dts">${t.s}</div>${t.sp?`<div class="dtsp">${t.sp}</div>`:''}</div>`).join('');
+  const eqArr=S.eqHist.concat([eq]);
+  const k=(l,v,sub)=>`<div class="dhk"><div class="dtl">${l}</div><div class="dtv">${v}</div><div class="dts">${sub}</div></div>`;
+  dq('#dHeroM').innerHTML=
+    k(L('Özkaynak','Equity'), fmtM(eq), chip(pl/1e6,2,' M$')+` <span>${L('başlangıca göre','vs start')}</span>`)+
+    k(L('Bugünkü K/Z','Today’s P&amp;L'), `<span class="${sgn(dpl)}">${(dpl>=0?'+':'')+fmtM(dpl)}</span>`, `${L('Toplam','Total')} <b class="${sgn(pl)}">${(pl>=0?'+':'')+fmtM(pl)}</b>`)+
+    k(L('Kullanılabilir nakit','Free liquidity'), fmtM(head), `<div class="dmeter"><i class="${hu<.2?'d':hu<.35?'w':''}" style="width:${(hu*100).toFixed(1)}%"></i></div>${L('kasa + hat − taahhütler','cash + line − commitments')}`)+
+    `<div class="dhspark"><span>${L('Özkaynak eğrisi · ','Equity curve · ')}${eqArr.length-1} ${L('gün','d')}</span>${spark(eqArr.length>2?eqArr:[START_EQ,START_EQ,eq], DC.amber, 600, 54)}</div>`;
 }
 
 // ---------- line chart (shared) ----------
@@ -76,6 +72,7 @@ function lineChart(id, series, labels, opt){
 }
 
 function dashEquity(){
+  if(!dq('#dEqChart')) return;
   const eq=equity(), arr=S.eqHist.concat([eq]), n=arr.length;
   const labels=arr.map((_,i)=>i===0?L('Başl.','Start'):L('G','D')+i);
   dq('#dEqChart').innerHTML=lineChart('eq', [{n:L('Özkaynak','Equity'), v:arr.map(v=>v/1e6), c:DC.amber}], labels, {
@@ -103,23 +100,39 @@ function dashMarket(){
   dq('#dMkSub').textContent=(c>0.3?L('Contango','Contango'):c<-0.3?L('Backwardation','Backwardation'):L('Düz eğri','Flat curve'))+' · carry '+signed(c)+' €/t · '+L('oynaklık ','vol ')+(seasonVol(month())>=1.25?L('yüksek','high'):seasonVol(month())>=1?L('normal','normal'):L('sakin','quiet'));
 }
 
-function riskRow(label, valTxt, frac, st, extra, lbl){
-  const lab=Object.assign({ok:L('Uygun','OK'), warn:L('Dikkat','Watch'), crit:L('Aşıldı','Breach'), na:"—"}, lbl||{})[st], ic={ok:'●',warn:'▲',crit:'✕',na:'○'}[st];
-  return `<div class="drisk"><div class="drl"><span>${label}</span><span class="drv">${valTxt}</span></div><div class="drbar"><i class="${st}" style="width:${Math.min(100,Math.max(0,frac*100)).toFixed(1)}%"></i>${extra||''}</div><div class="drs ${st}">${ic} ${lab}</div></div>`;
+function gauge(label, valTxt, frac, st, lbl){
+  const lab=Object.assign({ok:L('Uygun','OK'), warn:L('Dikkat','Watch'), crit:L('Aşıldı','Breach'), na:'—'}, lbl||{})[st];
+  const col={ok:DC.good, warn:DC.warn, crit:DC.crit, na:'#3A4A5B'}[st], R=30, C=2*Math.PI*R, f=Math.max(0,Math.min(1,frac||0));
+  const arc=st==='na'?0:Math.max(.015,f)*C*.75;
+  return `<div class="dgauge" title="${dEsc(label)}"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" stroke="#1E2A36" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${(C*.75).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 40 40)"/><circle cx="40" cy="40" r="${R}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 40 40)"/><text x="40" y="45" text-anchor="middle" class="dringt">${st==='na'?'—':Math.round(f*100)+'%'}</text></svg><div class="gl">${label}</div><div class="gv">${valTxt}</div><div class="gs ${st}">${lab}</div></div>`;
 }
 function dashRisk(){
   const n=nop(), pl=physLong(), g=grossFut(), use=lineUse(), od=optDeltaT(), fut=n-pl-od;
   const nu=Math.abs(n)/LIMIT_NOP, gu=g/LIMIT_GROSS, lu=use/LINE;
   const hr=pl>0?-(fut+od)/pl:null;
   const stOf=u=>u>1?'crit':u>.7?'warn':'ok';
-  let h=riskRow(L('Net açık pozisyon','Net open position'), `${signed(n,0)} t <small>/ ±${fmtN(LIMIT_NOP)}</small>`, nu, stOf(nu));
-  h+=riskRow(L('Brüt vadeli','Gross futures'), `${fmtN(g)} t <small>/ ${fmtN(LIMIT_GROSS)}</small>`, gu, stOf(gu));
-  h+=riskRow(L('Banka hattı','Bank line'), `${fmtM(use)} <small>/ 60 M$</small>`, lu, lu>.8?'crit':lu>.5?'warn':'ok');
   const hst=hr===null?'na':(hr>=.8&&hr<=1.1?'ok':hr>=.5&&hr<=1.3?'warn':'crit');
-  h+=riskRow(L('Hedge oranı','Hedge ratio'), hr===null?L('fiziki yok','no physical'):fmtN(hr*100,0)+' %', hr===null?0:hr/1.5, hst, `<b class="drtarget" style="left:${.8/1.5*100}%;width:${.3/1.5*100}%" title="${L('hedef bant 80–110%','target band 80–110%')}"></b>`, hr===null?null:(hst==='ok'?{ok:L('Hedefte','On target')}:{warn:hr<.8?L('Düşük','Low'):L('Fazla','High'), crit:hr<.8?L('Çok düşük','Too low'):L('Aşırı','Excess')}));
+  dq('#dGauges').innerHTML=
+    gauge(L('Net poz.','NOP'), `${signed(n/1000,0)}k t`, nu, stOf(nu))+
+    gauge(L('Brüt vadeli','Gross'), `${fmtN(g/1000,0)}k t`, gu, stOf(gu))+
+    gauge(L('Banka hattı','Bank line'), `${fmtN(use/1e6,1)}M`, lu, lu>.8?'crit':lu>.5?'warn':'ok')+
+    gauge(L('Hedge','Hedge'), hr===null?L('fiziki yok','no physical'):fmtN(hr*100,0)+' %', hr===null?0:hr/1.1, hst, hr===null?null:(hst==='ok'?{ok:L('Hedefte','On target')}:{warn:hr<.8?L('Düşük','Low'):L('Fazla','High'), crit:hr<.8?L('Çok düşük','Too low'):L('Aşırı','Excess')}));
   const ex=eurExposure();
-  h+=`<div class="dmini"><span>${L('Net avro pozisyonu','Net EUR exposure')} <b>${signed(ex/1e6,1)} M€</b></span><span>${L('Limit ihlali','Breaches')} <b class="${S.st.breaches?'down':''}">${S.st.breaches}</b></span><span>${L('Teminat','Margin')} <b>${fmtM(S.margin)}</b></span></div>`;
-  dq('#dRisk').innerHTML=h;
+  dq('#dRiskMini').innerHTML=`<span>${L('Limitler','Limits')} <b>±${fmtN(LIMIT_NOP/1000)}k / ${fmtN(LIMIT_GROSS/1000)}k t</b></span><span>${L('Net avro','Net EUR')} <b>${signed(ex/1e6,1)} M€</b></span><span>${L('İhlal','Breaches')} <b class="${S.st.breaches?'down':''}">${S.st.breaches}</b></span><span>${L('Teminat','Margin')} <b>${fmtM(S.margin)}</b></span>`;
+}
+
+function dashLadder(){
+  const list=contracts('EUR');
+  let h=`<table class="dladder"><tr><th>${L('Vade','Month')}</th><th class="n">€/t</th><th class="n">${L('Günlük','Chg')}</th><th class="n">Carry</th><th class="n">${L('Poz.','Pos.')}</th></tr>`;
+  list.forEach((c,i)=>{ const mid=price(c.id), prev=S.open+S.carry*mte(c.id), ch=mid-prev, p=S.fut[c.id];
+    const carry=i?mid-price(list[i-1].id):null;
+    h+=`<tr class="${i?'':'front'}"><td>${c.label}</td><td class="n"><b>${fmtN(mid,2)}</b></td><td class="n ${sgn(ch)}">${signed(ch)}</td><td class="n ${carry==null?'muted':sgn(carry)}">${carry==null?'—':signed(carry)}</td><td class="n ${p?sgn(p.lots):'muted'}">${p?signed(p.lots,0):'—'}</td></tr>`; });
+  h+=`</table><div class="dtl" style="margin:12px 0 2px">CBOT · ${L('sent/bushel','c/bu')}</div><table class="dladder">`;
+  contracts('CBT').slice(0,3).forEach((c,i)=>{ const mid=price(c.id), prev=(S.open*S.fxOpen+S.cb+S.cbCarry*mte(c.id))/BU*100, ch=mid-prev, p=S.fut[c.id];
+    h+=`<tr><td>${c.label}</td><td class="n"><b>${fmtN(mid,2)}</b></td><td class="n ${sgn(ch)}">${signed(ch)}</td><td class="n ${p?sgn(p.lots):'muted'}">${p?signed(p.lots,0):'—'}</td></tr>`; });
+  const fxch=S.FX-S.fxOpen;
+  h+=`</table><div class="dlfoot"><span>EUR/USD <b>${fmtN(S.FX,4)}</b> ${chip(fxch*1e4,0,' pip')}</span><span>${L('Ön vade $','Front in $')} <b>${fmtN(frontUSD(),2)}</b></span></div>`;
+  dq('#dLadder').innerHTML=h;
 }
 
 function dashActions(){
@@ -162,26 +175,27 @@ function dashPipe(){
 }
 
 function dashScn(){
-  const sc=S.scn, el=dq('#dScn');
-  if(!sc){ dq('#dScnSub').textContent=L('serbest oyun','free play'); el.innerHTML=`<p class="hint" style="margin:0">${L('Serbest oyundasın. “Yeni oyun” ile bir senaryo başlat.','Free play. Start a scenario with “New game”.')}</p>`; return; }
+  const sc=S.scn, el=dq('#dScn'), head=`<span class="dsl">${L('Görev','Objectives')}</span>`;
+  if(!sc){ el.innerHTML=head+`<span class="dbnone">${L('Serbest oyundasın. “Yeni oyun” ile bir senaryo başlat.','Free play. Start a scenario with “New game”.')}</span>`; return; }
   const left=sc.deadline-S.day+1, total=sc.deadline+1, sts=sc.goals.map(g=>goalState(g));
   const done=sts.filter(s=>s[0]==='tamam').length, frac=sc.goals.length?done/sc.goals.length:0;
-  dq('#dScnSub').textContent=sc.status==='aktif'?(left>0?left+L(' gün kaldı',' days left'):L('son gün','last day')):sc.status==='basari'?L('başarıldı','completed'):L('başarısız','failed');
+  const when=sc.status==='aktif'?(left>0?left+L(' gün kaldı',' days left'):L('son gün','last day')):sc.status==='basari'?L('başarıldı','completed'):L('başarısız','failed');
   const R=26, C=2*Math.PI*R, tf=Math.max(0,Math.min(1,(S.day)/(total||1)));
-  el.innerHTML=`<div class="dscnh"><svg viewBox="0 0 64 64" class="dring" aria-hidden="true"><circle cx="32" cy="32" r="${R}" stroke="#1E2A36" stroke-width="6" fill="none"/><circle cx="32" cy="32" r="${R}" stroke="${DC.amber}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" class="dringt">${done}/${sc.goals.length}</text></svg>
-    <div><b>${dEsc(tx(sc.ad))}</b><div class="dprog thin"><i style="width:${(tf*100).toFixed(0)}%"></i></div><div class="hint">${L('Gün','Day')} ${S.day+1} / ${total}</div></div></div>`+
-    sc.goals.map((g,i)=>{ const [st,pr]=sts[i]; const hold=g.hold&&st==='tamam'&&sc.status==='aktif'; const cls=hold?'hold':st; const l=hold?L('Korunuyor','Holding'):{tamam:L('Tamam','Done'),bekliyor:L('Sürüyor','Open'),basarisiz:L('Kaçtı','Missed')}[st];
-      return `<div class="goal"><span class="gst ${cls}">${l}</span><span>${dEsc(tx(g.x))}${pr?` <span class="hint">· ${dEsc(pr)}</span>`:''}</span></div>`; }).join('');
+  el.innerHTML=head+`<svg viewBox="0 0 64 64" class="dring" aria-hidden="true"><circle cx="32" cy="32" r="${R}" stroke="#1E2A36" stroke-width="7" fill="none"/><circle cx="32" cy="32" r="${R}" stroke="${DC.amber}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" class="dringt">${done}/${sc.goals.length}</text></svg>
+    <div class="dsg"><div class="dsgh"><b>${dEsc(tx(sc.ad))}</b><span>${when}</span></div><div class="dprog thin"><i style="width:${(tf*100).toFixed(0)}%"></i></div></div>
+    <div class="dgoals">${sc.goals.map((g,i)=>{ const [st,pr]=sts[i]; const hold=g.hold&&st==='tamam'&&sc.status==='aktif'; const cls=hold?'hold':st; const l=hold?L('Korunuyor','Holding'):{tamam:L('Tamam','Done'),bekliyor:L('Sürüyor','Open'),basarisiz:L('Kaçtı','Missed')}[st];
+      return `<span class="dgoal" title="${dEsc(pr||'')}"><span class="gst ${cls}">${l}</span>${dEsc(tx(g.x))}</span>`; }).join('')}</div>`;
 }
 
 function dashBook(){
   const rows=[];
-  for(const id in S.fut){ const p=S.fut[id]; rows.push([labelOf(id), signed(p.lots,0)+' lot', pnlUSD(id,p.ref,price(id),p.lots), sgn(p.lots)]); }
-  for(const key in S.opt){ const {fid,type,k}=parseKey(key); const o=S.opt[key]; rows.push([`${labelOf(fid)} ${type==='C'||type==='call'?'Call':'Put'} ${k}`, signed(o.lots,0)+' lot', null, sgn(o.lots)]); }
-  for(const f of S.fwd) rows.push(['EUR fwd', signed(f.eur/1e6,1)+' M€', fwdMtM(f), sgn(f.eur)]);
+  for(const id in S.fut){ const p=S.fut[id]; rows.push([labelOf(id), signed(p.lots,0)+' lot', sgn(p.lots)]); }
+  for(const key in S.opt){ const {fid,type,k}=parseKey(key); const o=S.opt[key]; rows.push([`${labelOf(fid)} ${type==='C'||type==='call'?'Call':'Put'} ${k}`, signed(o.lots,0)+' lot', sgn(o.lots)]); }
+  for(const f of S.fwd) rows.push(['EUR fwd', signed(f.eur/1e6,1)+' M€', sgn(f.eur)]);
   const fu=futUnreal();
-  dq('#dBookSub').textContent=L('vadeli gün içi K/Z ','futures intraday P&L ')+signed(fu,0)+' $';
-  dq('#dBook').innerHTML=rows.length?`<table><tr><th>${L('Enstrüman','Instrument')}</th><th class="n">${L('Pozisyon','Position')}</th><th class="n">K/Z $</th></tr>${rows.map(r=>`<tr><td>${dEsc(r[0])}</td><td class="n ${r[3]}">${r[1]}</td><td class="n ${r[2]==null?'':sgn(r[2])}">${r[2]==null?'—':signed(r[2],0)}</td></tr>`).join('')}</table>`:`<p class="hint" style="margin:0">${L('Açık vadeli, opsiyon ya da forward pozisyonu yok.','No open futures, options or forwards.')}</p>`;
+  dq('#dBook').innerHTML=`<span class="dsl">${L('Açık pozisyonlar','Open positions')}</span>`+
+    (rows.length?`<div class="dbchips">${rows.slice(0,6).map(r=>`<span class="dbchip">${dEsc(r[0])}<b class="${r[2]}">${r[1]}</b></span>`).join('')}${rows.length>6?`<span class="dbchip">+${rows.length-6}</span>`:''}</div>`:`<span class="dbnone">${L('Açık vadeli, opsiyon ya da forward pozisyonu yok.','No open futures, options or forwards.')}</span>`)+
+    `<span class="dbpl">${L('Gün içi K/Z','Intraday P&amp;L')} <b class="${sgn(fu)}">${signed(fu,0)} $</b></span>`;
 }
 
 function dashNews(){
@@ -191,12 +205,12 @@ function dashNews(){
 function renderDash(){
   if(typeof VIEW!=='undefined' && VIEW==='defter' && S) renderLedTop();
   if(typeof VIEW==='undefined' || VIEW!=='dash' || !S || !dq('#dashView')) return;
-  dashTiles(); dashEquity(); dashMarket(); dashRisk(); dashActions(); dashOpp(); dashPipe(); dashScn(); dashBook(); dashNews();
+  dashTiles(); dashMarket(); dashLadder(); dashRisk(); dashActions(); dashOpp(); dashPipe(); dashScn(); dashBook(); dashNews();
 }
 function renderDashTick(){
   if(typeof VIEW!=='undefined' && VIEW==='defter' && S) renderLedTop();
   if(typeof VIEW==='undefined' || VIEW!=='dash' || !S) return;
-  dashTiles(); dashEquity(); dashMarket(); dashRisk(); dashBook();
+  dashTiles(); dashMarket(); dashLadder(); dashRisk(); dashBook();
 }
 
 document.addEventListener('mousemove', e=>{
@@ -208,7 +222,8 @@ document.addEventListener('mousemove', e=>{
   if(id==='eq') dashEquity(); else dashMarket();
 });
 document.addEventListener('click', e=>{
-  const b=e.target.closest && e.target.closest('[data-dmk],[data-drng],[data-dled]'); if(!b) return;
+  const b=e.target.closest && e.target.closest('[data-dmk],[data-drng],[data-dled],[data-gov]'); if(!b) return;
+  if(b.dataset.gov){ setViewMode(b.dataset.gov); return; }
   if(b.dataset.dmk){ DASH.mk=b.dataset.dmk; dashMarket(); }
   else if(b.dataset.drng){ DASH.rng=+b.dataset.drng; dashMarket(); }
   else if(b.dataset.dled){ LEDSEL=+b.dataset.dled; setViewMode('defter'); }
