@@ -2165,5 +2165,230 @@ if(window.mapInit) mapInit();
 { let v0=null; try{ v0=localStorage.getItem('tahil-masasi-view'); }catch(e){} if(!['dash','masa','harita','defter','lab'].includes(v0)) v0='dash'; if(S.tut && S.tut.on && !S.tut.min && !S.over) v0='masa'; setViewMode(v0); }
 initStore();
 </script>
+<!-- ===== Desk v2: çalışma alanı sekmeleri + sabit sağ ray + sade tablo/KPI stili ===== -->
+<style id="deskV2css">
+/* --- yerleşim: iş alanı + sağ ray --- */
+main.v2 { display: grid; grid-template-columns: minmax(0,1fr) 360px; gap: 14px; padding: 14px; align-items: start; }
+main.v2 > .col { display: none; }
+.wsArea { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.wsBar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wsTabs { display: inline-flex; gap: 4px; padding: 4px; background: #0D151D; border: 1px solid #1E2B39; border-radius: 12px; }
+.wsTabs button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 8px; }
+.wsTabs button:hover { color: var(--text); background: #142030; }
+.wsTabs button.on { background: #1A2737; color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.wsTabs .ic { width: 16px; height: 16px; opacity: .85; }
+.wsTabs .bd { min-width: 18px; padding: 0 6px; height: 18px; border-radius: 9px; background: #23344A; color: #CFE0F2; font: 600 11px/18px var(--mono); text-align: center; }
+.wsTabs .bd.hot { background: var(--accent); color: #1A1305; }
+.wsTabs .bd:empty { display: none; }
+.wsDesc { color: var(--muted); font-size: 12.5px; }
+.wsTabs .sh { display: none; }
+.wsGrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-items: start; }
+.wsGrid > .panel { display: none; }
+.wsGrid > .panel.show { display: flex; flex-direction: column; }
+.wsGrid > .panel.w2 { grid-column: 1 / -1; }
+.rail { position: sticky; top: calc(var(--hh,76px) + 12px); display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - var(--hh,76px) - 24px); min-width: 0; }
+.rail > .panel { flex: none; }
+.rail > #logPanel { flex: 1 1 auto; min-height: 180px; display: flex; flex-direction: column; }
+.rail > #logPanel .log { flex: 1 1 auto; overflow: auto; max-height: none; }
+.rail #scnBody { max-height: 240px; overflow: auto; }
+
+/* --- panel başlıkları: daha net hiyerarşi --- */
+main.v2 .ph { padding: 12px 14px 10px; }
+main.v2 .ph h2 { font-size: 12px; letter-spacing: .09em; }
+main.v2 .pb { padding: 10px 14px 14px; }
+
+/* --- tablolar: satır vurgusu, hizalı rakamlar, daha sakin Al/Sat --- */
+main.v2 table { font-variant-numeric: tabular-nums; }
+main.v2 tbody tr, main.v2 table tr { transition: background .12s; }
+main.v2 table tr:hover td { background: rgba(51,140,237,.06); }
+main.v2 th { color: #7F91A3; font-weight: 600; }
+main.v2 td.act button, main.v2 td > button.buy, main.v2 td > button.sell { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+main.v2 button.buy { background: transparent; border-color: #2B6A4E; color: #7FD9AE; }
+main.v2 button.sell { background: transparent; border-color: #7A372F; color: #FF9C8F; }
+main.v2 tr:hover button.buy, main.v2 button.buy:focus-visible { background: #173A2C; color: #B6F0D3; }
+main.v2 tr:hover button.sell, main.v2 button.sell:focus-visible { background: #45201C; color: #FFC2B9; }
+main.v2 button.buy:disabled, main.v2 button.sell:disabled { opacity: .35; }
+
+/* --- üst KPI şeridi: Genel bakış kartlarıyla aynı dil --- */
+body:not([data-view="dash"]) .kpis { grid-template-columns: repeat(7, minmax(0,1fr)); gap: 10px; }
+body:not([data-view="dash"]) .kpi { padding: 9px 14px 10px; border-radius: 12px; position: relative; }
+body:not([data-view="dash"]) .kpi .l { font-size: 10px; color: #8193A6; margin-bottom: 3px; line-height: 1.35; }
+body:not([data-view="dash"]) .kpi .v { font-size: 19px; letter-spacing: -.01em; }
+body:not([data-view="dash"]) .kpi .meter { height: 7px; margin-top: 9px; background: #0A1017; border: 1px solid #1F2C3A; border-radius: 5px; }
+body:not([data-view="dash"]) .kpi .meter i { background: linear-gradient(90deg,#2C7BD6,#4EA1F5); border-radius: 4px; min-width: 3px; }
+body:not([data-view="dash"]) .kpi .meter i.w { background: linear-gradient(90deg,#C98A06,#FBB315); }
+body:not([data-view="dash"]) .kpi .meter i.d { background: linear-gradient(90deg,#B52D2E,#E5484D); }
+
+/* --- tablet / telefon --- */
+@media (max-width: 1180px) {
+  main.v2 { grid-template-columns: 1fr; padding: 10px; }
+  .rail { position: static; max-height: none; }
+  .rail > #logPanel .log { max-height: 320px; }
+  body:not([data-view="dash"]) .kpis { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .wsGrid { grid-template-columns: 1fr; }
+  .wsBar { position: sticky; top: 0; z-index: 4; margin: -10px -10px 0; padding: 8px 10px; background: rgba(9,14,20,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #1C2836; }
+  .wsTabs { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .wsTabs button { flex: 1 0 auto; padding: 8px 10px; font-size: 13px; justify-content: center; }
+  .wsDesc { display: none; }
+  .wsTabs .lg { display: none; } .wsTabs .sh { display: inline; } .wsTabs .ic { display: none; }
+  .kpi { padding: 7px 11px 8px !important; }
+  body:not([data-view="dash"]) .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  body:not([data-view="dash"]) .kpi .v { font-size: 16px; }
+  main.v2 button.buy { background: #173A2C; } main.v2 button.sell { background: #45201C; }
+}
+</style>
+<script id="deskV2js">
+(function(){
+  const main=document.querySelector('main'); if(!main) return;
+  const pan=sel=>{ const el=document.querySelector(sel); return el && el.closest('.panel'); };
+  const WS=[
+    {k:'fiz', tr:'Fiziki ticaret', en:'Physical trade', str:'Fiziki', sen:'Physical', dtr:'Mal al, alıcı bul, gemiyi planla', den:'Buy cargo, find a buyer, plan the ship',
+      ic:'<path d="M3 17h18l-2 4H5zM6 17V9h5v8M11 12h7v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      p:[['#tOffers',1],['#tBids',1],['#tCargo',0],['#tFreight',0]]},
+    {k:'vad', tr:'Vadeli ve opsiyon', en:'Futures & options', str:'Vadeli', sen:'Futures', dtr:'Borsada pozisyon aç, kapat, roll et', den:'Open, close and roll exchange positions',
+      ic:'<path d="M3 20h18M5 16l4-5 4 3 6-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      p:[['#tEUR',0],['#tCBT',0],['#tOpt',1],['#posPanel',1]]},
+    {k:'hdg', tr:'Hedge ve kur', en:'Hedge & FX', str:'Hedge', sen:'Hedge', dtr:'Riskini ölç, oranı hesapla, kuru sabitle', den:'Measure risk, size the hedge, lock FX',
+      ic:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      p:[['#hcPanel',0],['#fxPanel',0],['#profPanel',0],['#macPanel',0]]},
+    {k:'all', tr:'Tümü', en:'All', str:'Tümü', sen:'All', dtr:'Bütün masa tek ekranda', den:'The whole desk on one screen',
+      ic:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8"/>', p:[]}
+  ];
+  const isEN=()=>typeof LANG!=='undefined' && LANG==='en';
+  // DOM'u yeniden kur (paneller taşınır; id'ler ve olay bağlamaları aynen kalır)
+  const area=document.createElement('div'); area.className='wsArea';
+  const bar=document.createElement('div'); bar.className='wsBar';
+  const tabs=document.createElement('div'); tabs.className='wsTabs'; tabs.setAttribute('role','tablist');
+  const desc=document.createElement('span'); desc.className='wsDesc';
+  bar.append(tabs,desc);
+  const grid=document.createElement('div'); grid.className='wsGrid';
+  area.append(bar,grid);
+  const rail=document.createElement('aside'); rail.className='rail';
+  const owner=new Map();
+  WS.forEach(w=>w.p.forEach(([s,wide])=>{ const p=pan(s); if(!p) return; if(wide) p.classList.add('w2'); p.dataset.ws=w.k; owner.set(p,w.k); grid.append(p); }));
+  [pan('#scnBody'), pan('#risk'), document.getElementById('logPanel')].forEach(p=>p&&rail.append(p));
+  main.querySelectorAll(':scope > .col .panel').forEach(p=>{ p.dataset.ws='fiz'; grid.append(p); }); // güvenlik: kalan panel varsa
+  main.querySelectorAll(':scope > .col').forEach(c=>c.remove());
+  main.classList.add('v2'); main.prepend(area); main.append(rail);
+  window.balance=function(){}; // eski 3 sütun dengeleyicisi artık gerekmiyor
+
+  let cur='fiz'; try{ cur=localStorage.getItem('gd-desk-ws')||'fiz'; }catch(e){}
+  function draw(){
+    tabs.innerHTML=WS.map(w=>`<button role="tab" data-ws-tab="${w.k}" class="${w.k===cur?'on':''}" aria-selected="${w.k===cur}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${w.ic}</svg><span class="lg">${isEN()?w.en:w.tr}</span><span class="sh">${isEN()?w.sen:w.str}</span><span class="bd" id="wsb-${w.k}"></span></button>`).join('');
+    const w=WS.find(x=>x.k===cur)||WS[0]; desc.textContent=isEN()?w.den:w.dtr;
+    grid.querySelectorAll(':scope > .panel').forEach(p=>p.classList.toggle('show', cur==='all' || p.dataset.ws===cur));
+    badges();
+  }
+  function badges(){
+    try{
+      const cg=(S.cargos||[]).filter(c=>c.state!=='iptal' && c.state!=='tamam').length;
+      const fut=Object.keys(S.fut||{}).length + Object.keys(S.opt||{}).length;
+      const fx=(S.fwd||[]).length;
+      const set=(k,v,hot)=>{ const b=document.getElementById('wsb-'+k); if(b){ b.textContent=v?String(v):''; b.classList.toggle('hot',!!hot); } };
+      set('fiz',cg); set('vad',fut); set('hdg',fx);
+    }catch(e){}
+  }
+  function go(k){ cur=k; try{ localStorage.setItem('gd-desk-ws',k); }catch(e){} draw(); }
+  tabs.addEventListener('click',e=>{ const b=e.target.closest('[data-ws-tab]'); if(b) go(b.dataset.wsTab); });
+  // Rehber / "masada aç" başka sekmedeki bir paneli gösterirse o sekmeye geç
+  const oSpot=window.spot;
+  window.spot=function(sel,ms){ const el=document.querySelector(sel), p=el&&el.closest('.wsGrid > .panel'); if(p && cur!=='all' && p.dataset.ws!==cur) go(p.dataset.ws); return oSpot.apply(this,arguments); };
+  const oRender=window.render;
+  window.render=function(){ const r=oRender.apply(this,arguments); try{ if(tabs.dataset.lang!==String(isEN())){ tabs.dataset.lang=String(isEN()); draw(); } else badges(); hh(); }catch(e){} return r; };
+  const hh=()=>{ const h=document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hh', h.offsetHeight+'px'); };
+  addEventListener('resize',hh); hh();
+  draw();
+})();
+</script>
+<!-- ===== Desk v2 · telefonda kart görünümü ===== -->
+<style id="deskCardsCss">
+@media (max-width: 760px) {
+  /* genel: her satır bir kart, başlık satırı gizli, hücreler "etiket: değer" */
+  main.v2 table.cards, main.v2 table.cards tbody { display: block; width: 100%; }
+  main.v2 table.cards tr:has(> th) { display: none; }
+  main.v2 table.cards tr { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px 14px; padding: 12px 12px 12px; margin: 0 0 10px; background: #0E1720; border: 1px solid #1E2B39; border-radius: 12px; }
+  main.v2 table.cards tr.atm { border-color: #3A4E66; }
+  main.v2 table.cards td { display: flex; flex-direction: column; align-items: flex-start; text-align: left !important; padding: 0 !important; border: 0 !important; background: none !important; min-width: 0; }
+  main.v2 table.cards td[data-l]::before { content: attr(data-l); font: 600 10px/1.4 var(--font); letter-spacing: .06em; text-transform: uppercase; color: #7F91A3; margin-bottom: 2px; }
+  main.v2 table.cards td.cH { grid-column: 1 / -1; font-size: 15px; padding-bottom: 4px !important; border-bottom: 1px solid #1A2533 !important; margin-bottom: 2px; }
+  main.v2 table.cards td.cH::before { display: none; }
+  main.v2 table.cards td.cA { grid-column: 1 / -1; flex-direction: row; gap: 8px; margin-top: 4px; }
+  main.v2 table.cards td.cA::before { display: none; }
+  main.v2 table.cards td.cA button { flex: 1 1 0; padding: 10px 8px !important; font-size: 14px !important; border-radius: 9px !important; }
+  main.v2 table.cards td.cE { grid-column: 1 / -1; }
+  main.v2 table.cards tr.one { display: block; }
+  main.v2 table.cards td:empty:not(.cA) { display: none; }
+  main.v2 .pb.scroll, main.v2 .pb .scroll { overflow: visible; max-height: none; }
+  main.v2 #tEUR.cards tr, main.v2 #tCBT.cards tr, main.v2 #tPos.cards tr { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  /* navlun matrisi: menşe başına kart, varış limanları 3'lü ızgara */
+  main.v2 #tFreight.cards tr { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  /* opsiyon zinciri: Call / Put düğmesi, satır = kullanım · alış · satış · Δ · Al/Sat */
+  .optSide { display: none; }
+  main.v2 #tOpt.cards ~ * {}
+  .optSide { margin: 0 0 10px; }
+  main.v2 #tOpt.cards tr { grid-template-columns: 78px repeat(3, minmax(0,1fr)); align-items: center; }
+  main.v2 #tOpt.cards td { order: 1; }
+  main.v2 #tOpt.cards td.kk { order: 0; grid-row: span 2; font-size: 17px; align-self: stretch; justify-content: center; border-right: 1px solid #1A2533 !important; }
+  main.v2 #tOpt.cards td.kk::before { content: attr(data-l); }
+  main.v2 #tOpt.cards td.cA { order: 2; grid-column: 2 / -1; margin-top: 2px; }
+  main.v2 #tOpt.cards td.cA button { padding: 8px !important; }
+  main.v2 #tOpt.side-C td.pp, main.v2 #tOpt.side-P td.cc { display: none; }
+}
+@media (max-width: 760px) { .optSide { display: inline-flex; } }
+.optSide { gap: 4px; padding: 3px; background: #0D151D; border: 1px solid #1E2B39; border-radius: 10px; }
+.optSide button { border: 0; background: transparent; color: var(--muted); padding: 7px 18px; border-radius: 8px; font-weight: 600; }
+.optSide button.on { background: #1A2737; color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+</style>
+<script id="deskCardsJs">
+(function(){
+  const IDS=['tOffers','tBids','tCargo','tFreight','tEUR','tCBT','tOpt','tPos','tOptPos','tHc'];
+  const mq=matchMedia('(max-width: 760px)');
+  let side='C'; try{ side=localStorage.getItem('gd-opt-side')||'C'; }catch(e){}
+  const isEN=()=>typeof LANG!=='undefined' && LANG==='en';
+  // opsiyon zinciri için Call/Put seçici
+  const opt=document.getElementById('tOpt'); let sw=null;
+  if(opt){ sw=document.createElement('div'); sw.className='optSide'; sw.setAttribute('role','tablist');
+    opt.closest('.scroll').before(sw);
+    sw.addEventListener('click',e=>{ const b=e.target.closest('[data-side]'); if(!b) return; side=b.dataset.side; try{ localStorage.setItem('gd-opt-side',side); }catch(e){} label(); }); }
+  function headers(t){
+    const rows=[...t.rows].filter(r=>r.querySelector(':scope > th')); if(!rows.length) return [];
+    const r=rows[rows.length-1], out=[];
+    for(const th of r.cells){ const n=th.colSpan||1; for(let i=0;i<n;i++) out.push(th.textContent.trim()); }
+    return out;
+  }
+  function label(){
+    const on=mq.matches;
+    if(sw){ sw.innerHTML=[['C',isEN()?'Calls':'Call (alım)'],['P',isEN()?'Puts':'Put (satım)']].map(([k,l])=>`<button data-side="${k}" class="${k===side?'on':''}">${l}</button>`).join(''); }
+    for(const id of IDS){
+      const t=document.getElementById(id); if(!t) continue;
+      t.classList.toggle('cards', on);
+      if(id==='tOpt'){ t.classList.toggle('side-C', on&&side==='C'); t.classList.toggle('side-P', on&&side==='P'); }
+      if(!on) continue;
+      const H=headers(t);
+      for(const tr of t.rows){
+        if(tr.querySelector(':scope > th')) continue;
+        const cells=[...tr.cells];
+        tr.classList.toggle('one', cells.length===1);
+        let col=0;
+        cells.forEach((td,i)=>{
+          const hasBtn=!!td.querySelector('button');
+          td.classList.toggle('cA', hasBtn);
+          td.classList.toggle('cH', i===0 && !hasBtn && id!=='tOpt' && cells.length>1);
+          if(cells.length===1) td.classList.add('cE');
+          const l=H[col]||''; col+=td.colSpan||1;
+          if(id==='tOpt'){ if(td.classList.contains('kk')) td.dataset.l=isEN()?'Strike':'Kullanım'; else if(l) td.dataset.l=l; else delete td.dataset.l; }
+          else if(l && !hasBtn && !td.classList.contains('cH')) td.dataset.l=l; else delete td.dataset.l;
+        });
+      }
+    }
+  }
+  for(const fn of ['render','renderTick']){ const o=window[fn]; if(typeof o!=='function') continue;
+    window[fn]=function(){ const r=o.apply(this,arguments); try{ label(); }catch(e){} return r; }; }
+  mq.addEventListener('change',label);
+  label();
+})();
+</script>
 </body>
 </html>
