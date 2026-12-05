@@ -89,7 +89,7 @@ function dashMarket(){
   const live=hxPoint(), hx=(S.hx||[]).slice(-(DASH.rng-1)).concat([live]), n=hx.length;
   const labels=hx.map((_,i)=>i===n-1?L('bugün','today'):dDate(S.day-(n-1-i)));
   let series;
-  if(DASH.mk==='fut') series=[{n:'Euronext · $/t', v:hx.map(p=>p.e), c:DC.blue},{n:'CBOT · $/t', v:hx.map(p=>p.c), c:DC.orange}];
+  if(DASH.mk==='fut') series=[{n:INST[ANCHOR].ad+' · $/t', v:hx.map(p=>p.e), c:DC.blue},{n:INST[SECOND].ad+' · $/t', v:hx.map(p=>p.c), c:DC.orange}];
   else { const cols=[DC.blue,DC.orange,DC.aqua,DC.yellow]; series=Object.keys(ORIG).map((o,i)=>({n:nm(o)+' FOB', v:hx.map(p=>p.f[o]), c:cols[i]})); }
   dq('#dMkLegend').innerHTML=series.map(s=>{ const ch=s.v[n-1]-s.v[0]; return `<span class="dlg"><i style="background:${s.c}"></i>${dEsc(s.n)} <b>${fmtN(s.v[n-1],2)}</b> ${chip(ch,2)}</span>`; }).join('');
   dq('#dMkChart').innerHTML=lineChart('mk', series, labels, {box:'#dMkChart', h:300, aria:L('Piyasa fiyatları','Market prices'), mr:66, endLbl:s=>fmtN(s.v[n-1],1),
@@ -97,7 +97,7 @@ function dashMarket(){
   document.querySelectorAll('[data-dmk]').forEach(b=>b.classList.toggle('on', b.dataset.dmk===DASH.mk));
   document.querySelectorAll('[data-drng]').forEach(b=>b.classList.toggle('on', +b.dataset.drng===DASH.rng));
   const c=S.carry;
-  dq('#dMkSub').textContent=(c>0.3?L('Contango','Contango'):c<-0.3?L('Backwardation','Backwardation'):L('Düz eğri','Flat curve'))+' · carry '+signed(c)+' €/t · '+L('oynaklık ','vol ')+(seasonVol(month())>=1.25?L('yüksek','high'):seasonVol(month())>=1?L('normal','normal'):L('sakin','quiet'));
+  dq('#dMkSub').textContent=(c>0.3?L('Contango','Contango'):c<-0.3?L('Backwardation','Backwardation'):L('Düz eğri','Flat curve'))+' · carry '+signed(c)+' '+AU()+' · '+L('oynaklık ','vol ')+(seasonVol(month())>=1.25?L('yüksek','high'):seasonVol(month())>=1?L('normal','normal'):L('sakin','quiet'));
 }
 
 function gauge(label, valTxt, frac, st, lbl){
@@ -122,13 +122,13 @@ function dashRisk(){
 }
 
 function dashLadder(){
-  const list=contracts('EUR');
-  let h=`<table class="dladder"><tr><th>${L('Vade','Month')}</th><th class="n">€/t</th><th class="n">${L('Günlük','Chg')}</th><th class="n">Carry</th><th class="n">${L('Poz.','Pos.')}</th></tr>`;
-  list.forEach((c,i)=>{ const mid=price(c.id), prev=S.open+S.carry*mte(c.id), ch=mid-prev, p=S.fut[c.id];
+  const list=contracts(ANCHOR);
+  let h=`<table class="dladder"><tr><th>${L('Vade','Month')}</th><th class="n">${AU()}</th><th class="n">${L('Günlük','Chg')}</th><th class="n">Carry</th><th class="n">${L('Poz.','Pos.')}</th></tr>`;
+  list.forEach((c,i)=>{ const mid=price(c.id), prev=prevPrice(c.id), ch=mid-prev, p=S.fut[c.id];
     const carry=i?mid-price(list[i-1].id):null;
     h+=`<tr class="${i?'':'front'}"><td>${c.label}</td><td class="n"><b>${fmtN(mid,2)}</b></td><td class="n ${sgn(ch)}">${signed(ch)}</td><td class="n ${carry==null?'muted':sgn(carry)}">${carry==null?'—':signed(carry)}</td><td class="n ${p?sgn(p.lots):'muted'}">${p?signed(p.lots,0):'—'}</td></tr>`; });
-  h+=`</table><div class="dtl" style="margin:12px 0 2px">CBOT · ${L('sent/bushel','c/bu')}</div><table class="dladder">`;
-  contracts('CBT').slice(0,3).forEach((c,i)=>{ const mid=price(c.id), prev=(S.open*S.fxOpen+S.cb+S.cbCarry*mte(c.id))/BU*100, ch=mid-prev, p=S.fut[c.id];
+  h+=`</table><div class="dtl" style="margin:12px 0 2px">${INST[SECOND].ad} · ${tx(INST[SECOND].unitLong)}</div><table class="dladder">`;
+  contracts(SECOND).slice(0,3).forEach((c,i)=>{ const mid=price(c.id), prev=prevPrice(c.id), ch=mid-prev, p=S.fut[c.id];
     h+=`<tr><td>${c.label}</td><td class="n"><b>${fmtN(mid,2)}</b></td><td class="n ${sgn(ch)}">${signed(ch)}</td><td class="n ${p?sgn(p.lots):'muted'}">${p?signed(p.lots,0):'—'}</td></tr>`; });
   const fxch=S.FX-S.fxOpen;
   h+=`</table><div class="dlfoot"><span>EUR/USD <b>${fmtN(S.FX,4)}</b> ${chip(fxch*1e4,0,' pip')}</span><span>${L('Ön vade $','Front in $')} <b>${fmtN(frontUSD(),2)}</b></span></div>`;
@@ -231,10 +231,15 @@ document.addEventListener('click', e=>{
 
 // ---------- Ledger: summary + P&L bridge ----------
 function ledTopHTML(){
-  const eq=equity(), pl=eq-START_EQ, st=S.st;
-  const fw=st.fwdReal+S.fwd.reduce((a,f)=>a+fwdMtM(f),0), op=st.optCash+optValue(), fu=st.futReal+futUnreal();
-  const openC=S.cargos.filter(c=>c.state!=='tamam'&&c.state!=='iptal');
-  const done=S.cargos.filter(c=>c.state==='tamam'), doneT=done.reduce((a,c)=>a+c.qty,0);
+  const PF=ledProds(), all=PF.length===PRODUCT_ORDER.length, st=stAll(PF), sumF=fn=>{ let v=0; for(const id of PF) v+=withProduct(id,fn); return v; };
+  const fw=st.fwdReal+sumF(()=>S.fwd.reduce((a,f)=>a+fwdMtM(f),0)), op=st.optCash+sumF(optValue), fu=st.futReal+sumF(futUnreal);
+  const cargos=[]; for(const id of PF) cargos.push(...R.prods[id].cargos);
+  const openC=cargos.filter(c=>c.state!=='tamam'&&c.state!=='iptal');
+  const done=cargos.filter(c=>c.state==='tamam'), doneT=done.reduce((a,c)=>a+c.qty,0);
+  // one product: its P&L is the sum of its own parts (open cargoes at estimate); all: account equity change
+  const openEst=all?0:sumF(()=>S.cargos.filter(c=>c.state!=='tamam'&&c.state!=='iptal').reduce((a,c)=>a+pnlOf(c).phys,0));
+  if(!all) st.interest=0;
+  const eq=equity(), pl=all ? eq-START_EQ : st.physMargin+fu+op+fw-st.fees+openEst;
   const avg=doneT?st.physMargin/doneT:null, wins=done.filter(c=>(c.result||0)>0).length;
   const parts=[
     [L('Tamamlanan kargolar','Completed cargoes'), st.physMargin],
@@ -242,8 +247,8 @@ function ledTopHTML(){
     [L('Opsiyon','Options'), op],
     [L('Kur forward','FX forwards'), fw],
     [L('Komisyon','Fees'), -st.fees],
-    [L('Kredi faizi','Interest'), -st.interest],
   ];
+  if(all) parts.push([L('Kredi faizi','Interest'), -st.interest]);
   const known=parts.reduce((a,p)=>a+p[1],0); parts.push([L('Açık kargolar ve diğer','Open cargoes & other'), pl-known]);
   let run=0, lo=0, hi=0; const steps=parts.map(([n,v])=>{ const a=run; run+=v; lo=Math.min(lo,a,run); hi=Math.max(hi,a,run); return {n,v,a,b:run}; });
   const span=(hi-lo)||1, pos=x=>((x-lo)/span*100);

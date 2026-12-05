@@ -1,0 +1,7 @@
+{
+  "name": "grain-desk-tests",
+  "private": true,
+  "description": "Headless smoke + wheat-identity tests for Grain Desk (static site, no build).",
+  "scripts": { "test": "node smoke.js" },
+  "devDependencies": { "puppeteer-core": "^23.0.0" }
+}

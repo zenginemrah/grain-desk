@@ -1,6 +1,5 @@
 // Tahıl Masası · harita görünümü. Kıyılar elle sadeleştirilmiş, Mercator izdüşümü. Koordinatlar [boylam, enlem].
 (function(){
-const LLm=(tr,en)=>({tr,en});
 const LAND = [
  // Batı ve Orta Avrupa, Balkanlar, Ukrayna, Rusya'nın Avrupa kısmı
  [[-5.6,36.0],[-4.4,36.7],[-1.0,37.6],[-0.3,39.5],[0.9,40.7],[2.2,41.4],[3.1,42.5],[5.4,43.3],[7.3,43.7],[8.9,44.4],[9.9,44.1],[10.3,43.5],[12.3,41.7],[14.3,40.8],[15.0,40.3],[15.7,39.6],[15.65,38.0],[16.1,38.0],[17.1,39.0],[16.6,39.8],[17.2,40.45],[18.0,40.0],[18.37,39.8],[18.5,40.15],[17.95,40.65],[16.9,41.1],[16.2,41.9],[15.0,42.0],[14.2,42.5],[13.5,43.6],[12.6,44.1],[12.3,45.4],[13.8,45.6],[13.7,44.9],[14.4,45.3],[15.2,44.1],[16.4,43.5],[18.1,42.65],[19.1,42.0],[19.45,41.3],[19.4,40.4],[20.0,39.6],[20.7,38.8],[21.7,38.25],[21.1,37.8],[21.7,36.8],[22.5,36.4],[23.1,36.45],[23.2,37.9],[24.0,37.7],[23.3,38.6],[22.9,39.4],[22.9,40.6],[23.8,40.0],[24.4,40.9],[25.9,40.85],[26.6,40.6],[26.2,40.05],[26.7,40.4],[27.0,40.6],[27.5,40.97],[28.98,41.02],[29.05,41.22],[28.1,41.6],[27.5,42.5],[27.95,43.2],[28.65,44.17],[29.6,45.2],[30.7,46.45],[31.8,46.6],[32.5,45.5],[33.5,44.6],[34.5,44.6],[35.5,45.0],[36.6,45.4],[36.8,45.1],[37.3,44.9],[37.8,44.7],[39.7,43.6],[41.6,41.6],[44.0,42.5],[47.5,43.5],[47.0,45.5],[49.0,46.6],[55.0,47.0],[60.0,55.0],[60.0,68.0],[40.0,68.0],[30.0,70.5],[25.0,71.0],[15.0,68.5],[11.0,64.0],[5.0,62.0],[5.5,58.5],[8.0,58.0],[10.5,59.3],[11.5,58.0],[12.8,56.0],[10.6,57.7],[8.6,57.1],[8.6,55.5],[8.5,53.6],[7.0,53.4],[4.8,52.9],[3.5,51.4],[1.9,51.0],[0.1,49.5],[-1.2,49.65],[-1.6,48.7],[-4.7,48.4],[-2.2,47.3],[-1.2,46.1],[-1.3,44.6],[-1.6,43.4],[-3.8,43.45],[-8.0,43.7],[-9.3,43.0],[-8.9,42.1],[-8.7,41.15],[-9.5,38.7],[-8.95,37.0],[-7.9,37.0],[-6.3,36.5]],
@@ -45,69 +44,104 @@ const WATER = [
  [[10.0,54.0],[14.0,54.0],[21.0,55.0],[21.5,57.5],[24.0,59.5],[30.0,60.0],[22.0,60.5],[21.0,64.0],[25.0,65.8],[22.0,66.0],[17.0,62.5],[18.5,59.5],[16.5,56.2],[14.0,55.4],[12.5,56.2],[10.6,57.7]],
  [[35.2,45.4],[37.5,47.1],[39.2,47.2],[38.5,46.3],[37.9,45.8],[36.8,45.3]]
 ];
-const NODES = {
- NOV:[37.78,44.72], CON:[28.66,44.17], ROU:[1.1,49.44], BBL:[-62.27,-38.79],
- MER:[34.64,36.8], SAM:[36.34,41.29], DAM:[31.83,31.47], ALG:[3.06,36.78], JED:[39.17,21.48], JKT:[106.83,-6.05],
- BSE:[37.0,44.0], BSC:[33.5,43.0], BSW:[29.6,42.3], CONX:[30.0,43.6], SAMX:[36.3,41.8], BOSN:[29.2,41.3], BOS:[29.0,41.05], MAR:[28.2,40.75], DARS:[26.1,39.95],
- AEG:[25.3,38.2], AEGS:[25.6,36.8], KASOS:[26.7,35.3], KYTH:[23.0,36.0], CRETS:[25.0,34.4], MEDE:[31.5,34.0], CYS:[33.6,34.3], CYE:[35.2,35.2], PS:[32.4,31.6],
- MEDC:[18.0,35.3], SIC:[12.0,36.8], SARD:[9.5,38.1], MEDW:[5.0,37.7], ALBO:[-3.0,36.2], GIB:[-5.6,35.95], PORT:[-10.5,37.5], FIN:[-10.5,43.5], USH:[-6.0,48.4], CHAN:[-1.5,50.1], SEINE:[0.1,49.55],
- CAN:[-17.0,28.5], CVERDE:[-24.0,12.0], BRAZ:[-30.0,-8.0], RIOX:[-40.0,-28.0], BBLX:[-58.0,-40.0], SATLX:[-20.0,-38.0], CAPE:[18.5,-36.0], AGUL:[27.0,-36.0], MOZS:[38.0,-30.0], MOZ:[41.5,-20.0], MOZN:[42.5,-11.0],
- SOM:[53.0,5.0], HORN:[53.0,12.8], ADEN:[47.5,12.3], BAB:[43.35,12.55], REDS:[39.6,18.0], REDN:[35.3,26.0], SUEZS:[32.58,29.88], GS1:[33.15,28.85], GS2:[33.95,27.65], SVIC:[-9.3,36.5], JKTX:[106.5,-5.85], ARAB:[62.0,12.0], SRI:[81.0,5.0], SUNW:[100.0,-7.5], SUNDA:[105.6,-5.95], MADS:[46.0,-30.0], IOC:[80.0,-20.0]
-};
-const EDGES = 'NOV-BSE BSE-BSC BSE-SAMX BSC-BOSN BSC-SAMX BSC-CONX BSW-CONX BSW-BOSN CONX-CON SAMX-SAM BOSN-BOS BOS-MAR MAR-DARS DARS-AEG AEG-AEGS AEGS-KASOS AEGS-KYTH KASOS-CRETS KASOS-MEDE KYTH-MEDC CRETS-MEDC CRETS-MEDE MEDE-DAM MEDE-PS MEDE-CYS CYS-CYE CYE-MER MEDC-SIC SIC-SARD SARD-MEDW MEDW-ALG MEDW-ALBO ALBO-GIB GIB-SVIC SVIC-PORT CAN-SVIC PORT-FIN FIN-USH USH-CHAN CHAN-SEINE SEINE-ROU CAN-CVERDE CVERDE-BRAZ BRAZ-RIOX RIOX-BBLX BBLX-BBL BBLX-SATLX SATLX-CAPE CAPE-AGUL AGUL-MOZS MOZS-MOZ MOZ-MOZN MOZN-SOM SOM-HORN HORN-ADEN ADEN-BAB BAB-REDS REDS-JED REDS-REDN JED-REDN REDN-GS2 GS2-GS1 GS1-SUEZS SUEZS-PS ADEN-ARAB ARAB-SRI SRI-SUNW SUNW-SUNDA SUNDA-JKTX JKTX-JKT AGUL-MADS MADS-IOC IOC-SUNW'.split(' ').map(e=>e.split('-'));
-const CHOKE = [
- {id:'BOS', ad:LLm('Boğazlar','Turkish Straits'), at:[29.0,41.05], info:LLm('İstanbul ve Çanakkale Boğazları. Karadeniz ile Akdeniz arasındaki tek geçit.','The Bosphorus and Dardanelles: the only passage between the Black Sea and the Mediterranean.')},
- {id:'SUEZ', ad:LLm('Süveyş Kanalı','Suez Canal'), at:[32.5,30.6], info:LLm('Akdeniz’i Kızıldeniz’e bağlar. Geçiş ücreti navluna ton başına yaklaşık 4 $ ekler.','Links the Mediterranean and the Red Sea. Transit dues add about 4 $/t to freight.')},
- {id:'GIB', ad:LLm('Cebelitarık','Gibraltar'), at:[-5.6,35.95], info:LLm('Akdeniz’in Atlantik’e açılan kapısı.','The Mediterranean’s gateway to the Atlantic.')},
- {id:'BAB', ad:LLm('Babülmendep','Bab el-Mandeb'), at:[43.35,12.6], info:LLm('Kızıldeniz’in Hint Okyanusu’na çıkışı.','The Red Sea’s exit to the Indian Ocean.')},
- {id:'CAPE', ad:LLm('Ümit Burnu','Cape of Good Hope'), at:[18.6,-34.9], info:LLm('Süveyş’i kullanmayan gemilerin Afrika’nın güneyinden dolaştığı rota.','The route round southern Africa for ships not using Suez.')},
- {id:'SUNDA', ad:LLm('Sunda Boğazı','Sunda Strait'), at:[105.8,-6.0], info:LLm('Sumatra ile Cava arasından Jakarta’ya giriş.','The approach to Jakarta between Sumatra and Java.')}
-];
-const MP = { lon0:-85, lon1:146 };
-MP.k = 1000/((MP.lon1-MP.lon0)*Math.PI/180);
+// Extended geography for products whose MAP sets landFull:true (corn). The base LAND above is untouched, so wheat renders as before.
+// The Americas become one ring (South America + Central America + North America), the Asian polygon gets a detailed
+// Yellow Sea coast and the Russian Far East, and small islands are added. Built lazily on first use.
+let LAND_FULL=null;
+function landFull(){
+  if(LAND_FULL) return LAND_FULL;
+  const find=(lo,la)=>LAND.find(p=>p[0][0]===lo&&p[0][1]===la), ix=(p,lo,la)=>p.findIndex(v=>v[0]===lo&&v[1]===la);
+  const SA=find(-77.9,7.0), STUB=find(-80.6,25.2), ASIA=find(41.8,41.6);
+  // South America: from the Caribbean coast round to the Pacific, River Plate carved as an estuary with the Parana channel up to Rosario
+  const sa=SA.slice(1), a=ix(sa,-56.2,-34.9);
+  sa.splice(a,3,[-56.0,-34.78],[-57.4,-34.2],[-58.3,-33.9],[-59.3,-33.45],[-60.2,-33.05],[-60.7,-32.95],[-60.6,-33.2],[-59.2,-33.75],[-58.5,-34.3],[-58.4,-34.65],[-57.5,-35.3],[-56.8,-36.3]);
+  const am=sa.concat([
+   [-77.9,7.2],[-78.2,8.2],[-79.0,8.7],[-79.5,8.95],[-80.0,8.6],[-80.4,7.5],[-81.2,7.6],[-82.5,8.2],[-83.3,8.6],[-84.7,9.8],[-85.7,10.0],[-85.7,11.1],[-87.4,12.9],[-88.8,13.2],[-91.0,13.9],[-92.3,14.6],[-94.2,16.0],[-95.5,15.8],[-96.5,15.7],
+   [-99.8,16.7],[-101.8,17.7],[-103.5,18.3],[-105.0,19.7],[-105.6,21.0],[-105.6,22.4],[-106.4,23.3],[-108.0,25.2],[-109.4,26.2],[-110.6,27.9],[-112.2,29.1],[-113.1,31.0],[-114.8,31.8],
+   [-114.7,30.3],[-113.1,28.5],[-111.4,26.0],[-110.3,24.2],[-109.5,23.1],[-110.3,23.4],[-112.1,24.8],[-114.0,27.0],[-115.0,27.8],[-115.9,29.9],[-116.6,31.3],[-117.1,32.5],
+   [-117.3,33.1],[-118.5,34.0],[-119.6,34.4],[-120.6,34.55],[-121.9,36.6],[-122.5,37.5],[-123.0,38.0],[-123.8,39.4],[-124.4,40.4],[-124.2,42.0],[-124.5,43.0],[-124.0,44.6],[-124.0,46.25],[-124.1,47.3],[-124.7,48.4],
+   [-123.1,49.1],[-124.5,50.0],[-126.5,51.0],[-128.0,52.5],[-130.0,54.2],[-131.5,55.8],[-133.5,57.5],[-136.0,58.5],[-138.0,59.0],[-140.5,59.8],[-144.0,60.0],[-146.5,60.7],[-148.5,60.1],[-150.0,59.3],[-151.5,59.3],[-153.5,58.0],[-157.5,56.4],[-160.5,55.4],[-164.8,54.6],
+   [-161.8,56.0],[-158.5,57.4],[-157.8,58.8],[-160.8,59.0],[-162.0,60.0],[-165.0,61.0],[-165.4,62.4],[-163.0,63.0],[-161.0,64.3],[-165.0,64.5],[-168.0,65.6],[-164.5,66.6],[-166.5,68.3],[-163.0,69.5],[-156.5,71.3],
+   [-150.0,70.5],[-141.0,69.7],[-130.0,70.0],[-122.0,69.3],[-115.0,68.0],[-108.0,68.0],[-100.0,67.8],[-95.0,68.5],[-90.5,68.0],[-87.0,66.5],[-86.0,64.0],[-90.5,63.3],[-93.0,61.5],[-94.5,59.0],[-92.5,57.5],[-88.5,56.5],[-85.0,55.3],[-82.4,55.0],[-82.2,52.8],[-80.5,51.4],[-79.2,52.5],[-78.8,54.5],[-77.0,56.0],[-77.5,58.3],[-78.2,60.0],[-77.0,62.3],[-73.5,62.4],[-70.0,61.5],[-69.5,59.5],[-67.5,58.3],[-65.5,60.3],[-64.5,60.3],
+   [-62.0,57.5],[-60.5,55.5],[-57.0,53.0],[-55.7,51.5],[-58.0,50.4],[-60.0,50.2],[-64.0,49.8],[-66.5,50.0],[-65.0,48.8],[-64.2,48.6],[-65.0,47.8],[-64.7,47.0],[-64.0,46.2],[-61.5,45.9],[-60.3,45.9],[-61.8,45.2],[-63.4,44.6],[-65.8,43.6],[-66.9,44.5],[-67.0,44.8],[-69.0,44.0],[-70.2,43.6],[-70.8,42.7],[-70.0,41.7],[-71.2,41.4],
+   [-74.0,40.6],[-74.0,39.5],[-75.1,38.4],[-75.7,37.2],[-76.0,36.9],[-75.5,35.3],[-76.5,34.7],[-77.9,33.9],[-79.2,33.2],[-80.8,32.2],[-81.4,30.7],[-81.2,29.5],[-80.6,28.4],[-80.0,26.8],[-80.2,25.8],[-80.4,25.2],[-81.2,25.2],[-81.8,26.4],[-82.7,27.8],[-82.7,29.0],[-83.7,29.9],[-84.4,30.0],[-85.4,29.7],[-86.5,30.4],[-88.0,30.3],
+   [-89.3,30.2],[-89.4,29.6],[-89.1,29.2],[-89.15,29.05],[-89.45,29.1],[-90.5,29.1],[-91.6,29.4],[-92.6,29.6],[-93.8,29.7],[-94.8,29.3],[-95.9,28.6],[-97.0,27.8],[-97.4,26.8],[-97.2,25.95],[-97.6,24.5],[-97.8,22.7],[-97.4,21.4],[-96.8,20.4],[-96.5,19.8],[-96.1,19.1],[-95.0,18.8],[-94.2,18.2],[-92.9,18.4],[-91.5,18.6],[-90.7,19.6],[-90.3,20.9],[-89.4,21.4],[-88.0,21.6],[-87.0,21.5],
+   [-86.8,20.5],[-87.4,19.5],[-87.8,18.2],[-88.3,17.5],[-88.3,15.8],[-87.5,15.8],[-85.0,15.9],[-83.3,15.0],[-83.4,13.5],[-83.7,11.2],[-83.0,10.0],[-82.2,9.0],[-81.5,8.8],[-80.1,9.3],[-79.0,9.55],[-78.0,9.3],[-77.4,8.8]]);
+  // East Asia: detailed Yellow Sea / Korean west coast and the Russian Far East (Okhotsk coast, Kamchatka, Chukotka up to 180E)
+  const as=ASIA.slice(), k0=ix(as,124.5,39.8), k1=ix(as,126.4,34.4);
+  as.splice(k0,k1-k0+1,[124.5,39.8],[125.2,38.6],[125.9,37.7],[126.4,37.6],[126.55,36.9],[126.7,36.0],[126.4,35.0],[126.5,34.4]);
+  const f0=ix(as,146.0,52.0); as.splice(f0,2,[141.2,51.5],[140.5,53.5],[137.5,54.2],[135.5,54.7],[138.0,56.5],[143.0,59.2],[150.0,59.5],[155.5,59.2],[155.6,57.5],[156.0,55.0],[156.7,51.0],[158.0,52.5],[160.0,54.0],[162.5,56.0],[163.5,58.5],[164.0,60.0],[170.0,60.3],[173.0,62.5],[180,64.5],[180,68]);
+  const keep=LAND.filter(p=>p!==SA&&p!==STUB&&p!==ASIA);
+  LAND_FULL=keep.concat([am, as,
+   [[-73,78],[-60,82],[-30,83],[-20,80],[-18,76],[-22,70],[-30,68],[-40,65],[-43,60],[-48,61],[-52,64.5],[-54,67],[-55,70],[-60,76]],
+   [[-24,65.5],[-22,66.4],[-16,66.5],[-13.5,65],[-18,63.4],[-22,63.8]],
+   [[-59.3,47.6],[-57.5,47.6],[-55.5,46.9],[-52.7,47.5],[-53.2,49.5],[-55.4,51.5],[-56.8,51.3],[-58.5,49.2]],
+   [[-123.4,48.4],[-125.0,48.6],[-128.2,50.6],[-127.5,50.9],[-125.0,50.0],[-123.5,48.8]],
+   [[-84.95,21.9],[-83.5,22.9],[-81.5,23.15],[-79.5,22.7],[-77.5,21.8],[-75.7,21.0],[-74.2,20.2],[-75.5,19.9],[-77.7,19.85],[-78.6,21.45],[-82.5,22.1],[-84.4,21.8]],
+   [[-74.4,18.4],[-73.4,19.9],[-71.5,19.9],[-69.9,19.7],[-68.4,18.6],[-69.2,18.4],[-71.0,17.8],[-72.5,18.2],[-73.8,18.1]],
+   [[-78.3,18.4],[-76.3,18.2],[-77.8,17.8]], [[-67.2,18.5],[-65.6,18.4],[-66.0,17.9],[-67.2,18.0]],
+   [[142.0,46.0],[143.4,46.8],[144.5,49.0],[143.5,52.5],[142.7,54.2],[142.0,51.5],[141.8,48.5]],
+   [[172.7,-34.4],[175.5,-36.5],[178.5,-37.7],[177.0,-39.3],[175.0,-41.6],[174.8,-39.9],[174.6,-38.0]],
+   [[172.7,-40.5],[174.3,-41.7],[173.0,-43.8],[170.8,-45.8],[168.3,-46.6],[166.5,-45.8],[168.0,-44.0],[171.0,-42.5]]]);
+  return LAND_FULL;
+}
+const landFor = () => PM.MAP.landFull ? landFull() : LAND;
+// Ports, waypoints, sea lanes, chokepoints and views come from the active product module (PM.MAP, see ARCH.md).
+// geo() rebuilds the projected graph whenever the product changes; LAND/WATER above are shared geography.
+let GEO=null, WRAPW, FORCE, NODES, EDGES, CHOKE, MP, Y0, H, NP, ADJ, routeCache, VIEWS, VIA, CANAL;
 const mercY = lat => Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360));
-const Y0 = mercY(66);
 function P(lon,lat){ return [ (lon-MP.lon0)*Math.PI/180*MP.k, (Y0-mercY(lat))*MP.k ]; }
-const H = (Y0-mercY(-57))*MP.k;
 const ptsAttr = poly => poly.map(([lo,la])=>P(lo,la).map(v=>v.toFixed(1)).join(',')).join(' ');
-const NP = {}; for(const k in NODES) NP[k]=P(NODES[k][0],NODES[k][1]);
-const ADJ = {}; for(const [a,b] of EDGES){ (ADJ[a]=ADJ[a]||[]).push(b); (ADJ[b]=ADJ[b]||[]).push(a); }
+function geo(){
+  if(GEO===CUR) return; GEO=CUR;
+  const M=PM.MAP, pr=M.proj||{lon0:-85, lon1:146, latTop:66, latBot:-57};
+  MP={lon0:pr.lon0, lon1:pr.lon1, latTop:pr.latTop, latBot:pr.latBot}; MP.k=1000/((MP.lon1-MP.lon0)*Math.PI/180);
+  Y0=mercY(MP.latTop); H=(Y0-mercY(MP.latBot))*MP.k; WRAPW=2*Math.PI*MP.k; FORCE=M.force||{};
+  NODES=M.nodes; EDGES=M.edges.split(/\s+/).filter(Boolean).map(e=>e.split('-')); CHOKE=M.choke||[]; VIA=M.via||[]; CANAL=M.canal||[];
+  NP={}; for(const k in NODES) NP[k]=P(NODES[k][0],NODES[k][1]);
+  ADJ={}; for(const [a,b] of EDGES){ (ADJ[a]=ADJ[a]||[]).push(b); (ADJ[b]=ADJ[b]||[]).push(a); }
+  routeCache={};
+  VIEWS={}; for(const k in M.views){ const v=M.views[k]; if(v.world) VIEWS[k]={x:0,y:0,w:1000,h:H}; else { const a=P(v.box[0],v.box[1]), b=P(v.box[2],v.box[3]); VIEWS[k]={x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}; } }
+  const dv=M.defaultView&&VIEWS[M.defaultView]?M.defaultView:Object.keys(VIEWS)[0];
+  MV=Object.assign({name:dv}, VIEWS[dv]); SEL={o:null, d:null, ship:null, choke:null}; built=false;
+}
 const dist2 = (a,b) => Math.hypot(NP[a][0]-NP[b][0], NP[a][1]-NP[b][1]);
 function hav(a,b){ const [l1,p1]=NODES[a],[l2,p2]=NODES[b], r=Math.PI/180, d=Math.sin((p2-p1)*r/2)**2+Math.cos(p1*r)*Math.cos(p2*r)*Math.sin((l2-l1)*r/2)**2; return 2*3440*Math.asin(Math.sqrt(d)); }
-const routeCache = {};
 function route(o,d){
   const key=o+'-'+d; if(routeCache[key]) return routeCache[key];
   const noSuez = !DIST[o][d][1];
-  const dist={}, prev={}, done=new Set(); dist[o]=0;
-  while(true){
-    let u=null; for(const k in dist) if(!done.has(k) && (u===null || dist[k]<dist[u])) u=k;
-    if(u===null || u===d) break; done.add(u);
-    for(const v of ADJ[u]||[]){ if(noSuez && ((u==='SUEZS'&&v==='PS')||(u==='PS'&&v==='SUEZS'))) continue;
-      if((ORIG[v]||DEST[v]) && v!==d) continue;
-      const nd=dist[u]+hav(u,v); if(dist[v]===undefined || nd<dist[v]){ dist[v]=nd; prev[v]=u; } }
-  }
-  const path=[d]; while(path[0]!==o){ const p=prev[path[0]]; if(!p) break; path.unshift(p); }
-  const pts=path.map(k=>NP[k]); const seg=[]; let L=0;
+  const leg=(o,d)=>{   // shortest sea path o -> d (ports are never transit nodes)
+    const dist={}, prev={}, done=new Set(); dist[o]=0;
+    while(true){
+      let u=null; for(const k in dist) if(!done.has(k) && (u===null || dist[k]<dist[u])) u=k;
+      if(u===null || u===d) break; done.add(u);
+      for(const v of ADJ[u]||[]){ if(noSuez && CANAL.length===2 && ((u===CANAL[0]&&v===CANAL[1])||(u===CANAL[1]&&v===CANAL[0]))) continue;
+        if((ORIG[v]||DEST[v]) && v!==d) continue;
+        const nd=dist[u]+hav(u,v); if(dist[v]===undefined || nd<dist[v]){ dist[v]=nd; prev[v]=u; } }
+    }
+    const p=[d]; while(p[0]!==o){ const q=prev[p[0]]; if(!q) break; p.unshift(q); } return p;
+  };
+  // optional MAP.force:{'O-D':[waypoints]} makes the drawn route pass given nodes (e.g. Brazil->Asia round the Cape)
+  const via=FORCE[key]||[]; let path=[o]; let cur=o;
+  for(const w of [...via,d]){ path=path.concat(leg(cur,w).slice(1)); cur=w; }
+  // sea lanes that cross the date line: unwrap longitudes so the polyline is continuous (drawn again shifted by one world width)
+  const pts=path.map(k=>NP[k].slice()); let sh=0, wrap=false;
+  for(let i=1;i<path.length;i++){ const dx=NP[path[i]][0]-NP[path[i-1]][0]; if(dx>WRAPW/2) sh-=WRAPW; else if(dx<-WRAPW/2) sh+=WRAPW; if(sh) wrap=true; pts[i][0]+=sh; }
+  const seg=[]; let L=0;
   for(let i=1;i<pts.length;i++){ const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(l); L+=l; }
-  return routeCache[key]={path, pts, seg, L, via:[]};
+  return routeCache[key]={path, pts, seg, L, via:[], wrap};
 }
+const wrapX = x => (x<0||x>=WRAPW) ? ((x%WRAPW)+WRAPW)%WRAPW : x;
 function along(r,f){
   f=Math.max(0,Math.min(1,f)); let t=f*r.L;
   for(let i=0;i<r.seg.length;i++){ if(t<=r.seg[i] || i===r.seg.length-1){ const a=r.pts[i], b=r.pts[i+1], u=r.seg[i]?Math.min(1,t/r.seg[i]):0; return {x:a[0]+(b[0]-a[0])*u, y:a[1]+(b[1]-a[1])*u, ang:Math.atan2(b[1]-a[1],b[0]-a[0])}; } t-=r.seg[i]; }
   return {x:r.pts[0][0], y:r.pts[0][1], ang:0};
 }
 function viaText(o,d){
-  const r=route(o,d), v=[];
-  if(r.path.includes('BOS')) v.push(L('Boğazlar','Turkish Straits')); if(r.path.includes('SUEZS')&&r.path.includes('PS')) v.push(L('Süveyş','Suez')); if(r.path.includes('GIB')) v.push(L('Cebelitarık','Gibraltar'));
-  if(r.path.includes('BAB')) v.push(L('Babülmendep','Bab el-Mandeb')); if(r.path.includes('CAPE')) v.push(L('Ümit Burnu','Cape of Good Hope')); if(r.path.includes('SUNDA')) v.push('Sunda');
-  return v;
+  const r=route(o,d);
+  return VIA.filter(v=>v.all.every(n=>r.path.includes(n))).map(v=>tx(v.n));
 }
-const VIEWS = {
-  dunya:(()=>{ return {x:0,y:0,w:1000,h:H}; })(),
-  akdeniz:(()=>{ const a=P(-9,48.5), b=P(44,29); return {x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}; })(),
-  karadeniz:(()=>{ const a=P(24,47.5), b=P(42,35); return {x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}; })()
-};
-let MV = Object.assign({}, VIEWS.akdeniz), SEL = {o:null, d:null, ship:null, choke:null}, built=false, drag=null;
+let MV = {x:0,y:0,w:1000,h:500}, SEL = {o:null, d:null, ship:null, choke:null}, built=false, drag=null;
 const svgNS='http://www.w3.org/2000/svg';
 function scale(){ return MV.w/1000; }
 function shipPos(c){
@@ -121,22 +155,23 @@ function buildBase(){
   const svg=document.getElementById('mapSvg');
   let h=`<defs><radialGradient id="seaG" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#0E2032"/><stop offset="1" stop-color="#08131E"/></radialGradient></defs><rect x="-200" y="-200" width="1400" height="${H+400}" fill="url(#seaG)"/>`;
   h+='<g stroke="#15283A" stroke-width="0.5" fill="none">';
-  for(let lo=-75;lo<=135;lo+=15){ const a=P(lo,66), b=P(lo,-57); h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" vector-effect="non-scaling-stroke"/>`; }
-  for(let la=-45;la<=60;la+=15){ const a=P(-85,la), b=P(146,la); h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" vector-effect="non-scaling-stroke"/>`; }
-  h+='</g><g fill="#1A2530" stroke="#33485C" stroke-width="0.8" stroke-linejoin="round">'+LAND.map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
+  for(let lo=Math.ceil(MP.lon0/15)*15;lo<=MP.lon1;lo+=15){ const a=P(lo,MP.latTop), b=P(lo,MP.latBot); h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" vector-effect="non-scaling-stroke"/>`; }
+  for(let la=-45;la<=60;la+=15){ const a=P(MP.lon0,la), b=P(MP.lon1,la); h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" vector-effect="non-scaling-stroke"/>`; }
+  h+='</g><g fill="#1A2530" stroke="#33485C" stroke-width="0.8" stroke-linejoin="round">'+landFor().map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
   h+='<g fill="#0C1B2A" stroke="#33485C" stroke-width="0.8">'+WATER.map(p=>`<polygon points="${ptsAttr(p)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
   h+='<g id="mRoutes"></g><g id="mChoke"></g><g id="mPorts"></g><g id="mShips"></g>';
   svg.innerHTML=h; built=true;
 }
 function applyView(){ const svg=document.getElementById('mapSvg'); svg.setAttribute('viewBox',`${MV.x.toFixed(2)} ${MV.y.toFixed(2)} ${MV.w.toFixed(2)} ${MV.h.toFixed(2)}`); }
-function routeLine(o,d,cls,w,col,dash){ const r=route(o,d); return `<polyline points="${r.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''} vector-effect="non-scaling-stroke" class="${cls}"/>`; }
+function routeLine(o,d,cls,w,col,dash){ const r=route(o,d), one=dx=>`<polyline points="${r.pts.map(p=>(p[0]+dx).toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''} vector-effect="non-scaling-stroke" class="${cls}"/>`;
+  return r.wrap ? one(0)+one(WRAPW)+one(-WRAPW) : one(0); }
 function drawRoutes(){
   const s=scale(); let h='';
   for(const c of S.cargos){ if(c.sale && (c.state==='bekliyor'||c.state==='stokta'||c.state==='yolda')) h+=routeLine(c.o,c.sale.d,'',1.4,'#4C6A86','4 4'); }
   if(SEL.o){
     for(const d in DEST){ if(SEL.d && d!==SEL.d) continue;
       const r=route(SEL.o,d), on=SEL.d===d; h+=routeLine(SEL.o,d,'',on?3.2:1.6,on?'#E2A93B':'#8A6A2E');
-      const m=along(r,0.55), cls=Math.min(2,ORIG[SEL.o].maxC,DEST[d].maxC), fr=freight(SEL.o,d,cls);
+      const m=along(r,0.55); m.x=wrapX(m.x); const cls=Math.min(2,ORIG[SEL.o].maxC,DEST[d].maxC), fr=freight(SEL.o,d,cls);
       const fs=11*s; h+=`<g><rect x="${(m.x-26*s).toFixed(2)}" y="${(m.y-9*s).toFixed(2)}" width="${(52*s).toFixed(2)}" height="${(16*s).toFixed(2)}" rx="${(4*s).toFixed(2)}" fill="#0E151D" stroke="#8A6A2E" stroke-width="${(0.8*s).toFixed(2)}"/><text x="${m.x.toFixed(2)}" y="${(m.y+3.5*s).toFixed(2)}" font-size="${fs.toFixed(2)}" text-anchor="middle" fill="#E2A93B" font-family="IBM Plex Mono, monospace">${fmtN(fr,1)} $</text></g>`;
     }
   }
@@ -144,7 +179,7 @@ function drawRoutes(){
 }
 function drawChoke(){
   const s=scale(); let h='';
-  for(const c of CHOKE){ const [x,y]=P(c.at[0],c.at[1]); const fog = c.id==='BOS' && straitsDays()>0;
+  for(const c of CHOKE){ const [x,y]=P(c.at[0],c.at[1]); const fog = c.straits && straitsDays()>0;
     h+=`<g class="mc" data-choke="${c.id}" style="cursor:pointer"><rect x="${(x-4*s).toFixed(2)}" y="${(y-4*s).toFixed(2)}" width="${(8*s).toFixed(2)}" height="${(8*s).toFixed(2)}" transform="rotate(45 ${x.toFixed(2)} ${y.toFixed(2)})" fill="${fog?'#F0705F':'#79AEE0'}" stroke="#0E151D" stroke-width="${(1*s).toFixed(2)}"/>`+
       (MV.w<400?`<text x="${(x+7*s).toFixed(2)}" y="${(y-6*s).toFixed(2)}" font-size="${(10*s).toFixed(2)}" fill="${fog?'#F0705F':'#79AEE0'}" font-family="Inter, sans-serif">${tx(c.ad)}${fog?L(' · sis +',' · fog +')+straitsDays()+L(' gün',' d'):''}</text>`:'')+'</g>'; }
   document.getElementById('mChoke').innerHTML=h;
@@ -152,17 +187,17 @@ function drawChoke(){
 function drawPorts(){
   const s=scale(); let h='';
   const all=[...Object.keys(ORIG).map(k=>({k,t:'o'})),...Object.keys(DEST).map(k=>({k,t:'d'}))];
-  for(const {k,t} of all){ const [x,y]=NP[k], info=t==='o'?ORIG[k]:DEST[k], r=(3+info.maxC*1.4)*s;
+  for(const {k,t} of all){ const [x,y]=NP[k], lb=(PM.MAP.lab||{})[k], info=t==='o'?ORIG[k]:DEST[k], r=(3+info.maxC*1.4)*s;
     const sel=(SEL.o===k||SEL.d===k), cong=t==='d'&&congExtra(k)>0, col=t==='o'?'#E2A93B':'#79AEE0';
     const stock=S.cargos.filter(c=>c.o===k && !c.sale && c.state!=='iptal').reduce((a,c)=>a+c.qty,0);
     h+=`<g data-port="${k}" style="cursor:pointer">`+(cong?`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(r+5*s).toFixed(2)}" fill="none" stroke="#F0705F" stroke-width="${(1.6*s).toFixed(2)}" stroke-dasharray="${(3*s).toFixed(2)} ${(2*s).toFixed(2)}"/>`:'')+
       `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(r+(sel?2.5*s:0)).toFixed(2)}" fill="${sel?'#F3EEE2':col}" stroke="#0E151D" stroke-width="${(1.5*s).toFixed(2)}"/>`+
-      `<text x="${(x+r+4*s).toFixed(2)}" y="${(y+4*s).toFixed(2)}" font-size="${(12*s).toFixed(2)}" fill="#DCE4EC" font-weight="600" font-family="Inter, sans-serif" paint-order="stroke" stroke="#0C1722" stroke-width="${(3*s).toFixed(2)}">${nm(k)}${stock?L(` · ${fmtN(stock/1000)} bin t stok`,` · ${fmtN(stock/1000)}k t stock`):''}</text></g>`; }
+      `<text x="${((lb&&lb[0]<0?x-r-4*s:x+r+4*s)).toFixed(2)}" y="${(y+(lb?lb[1]*s:0)+4*s).toFixed(2)}" ${lb&&lb[0]<0?'text-anchor="end" ':''}font-size="${(12*s).toFixed(2)}" fill="#DCE4EC" font-weight="600" font-family="Inter, sans-serif" paint-order="stroke" stroke="#0C1722" stroke-width="${(3*s).toFixed(2)}">${nm(k)}${stock?L(` · ${fmtN(stock/1000)} bin t stok`,` · ${fmtN(stock/1000)}k t stock`):''}</text></g>`; }
   document.getElementById('mPorts').innerHTML=h;
 }
 function drawShips(){
   const s=scale(); let h='';
-  for(const c of S.cargos){ const p=shipPos(c); if(!p || p.f<=0) continue; const sz=7*s, sel=SEL.ship===c.id;
+  for(const c of S.cargos){ const p=shipPos(c); if(!p || p.f<=0) continue; p.x=wrapX(p.x); const sz=7*s, sel=SEL.ship===c.id;
     const a=p.ang*180/Math.PI;
     h+=`<g data-ship="${c.id}" style="cursor:pointer" transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${a.toFixed(1)})"><circle r="${(sz*1.9).toFixed(2)}" fill="${sel?'rgba(243,238,226,.25)':'rgba(76,195,138,.18)'}"/><polygon points="${(sz*1.3).toFixed(2)},0 ${(-sz).toFixed(2)},${(sz*0.75).toFixed(2)} ${(-sz*0.55).toFixed(2)},0 ${(-sz).toFixed(2)},${(-sz*0.75).toFixed(2)}" fill="${sel?'#F3EEE2':'#4CC38A'}" stroke="#0E151D" stroke-width="${(0.8*s).toFixed(2)}"/></g>`; }
   for(const c of S.cargos){ if(c.state!=='bosaltmada'||!c.sale) continue; const [x,y]=NP[c.sale.d];
@@ -181,7 +216,7 @@ function card(){
      <tr><td>${L('Alış FOB','Bought FOB')}</td><td class="n">${fmtN(c.buyPrice,2)} $/t</td></tr><tr><td>${L('Satış CFR','Sold CFR')}</td><td class="n">${fmtN(sp(s),2)} $/t</td></tr><tr><td>${L('Navlun','Freight')}</td><td class="n">${fmtN(s.freight,2)} $/t</td></tr>
      <tr class="total"><td>${L('Kilitli marj','Locked margin')}</td><td class="n ${sgn(m)}">${signed(m)} $/t · ${fmtM(m*c.qty)}</td></tr>
      <tr><td>${L('Ödeme','Payment')}</td><td class="n">${s.pay==='LC'?L('akreditif','letter of credit'):L('belge karşılığı','cash against documents')}${s.received?L(' · tahsil edildi',' · paid'):''}</td></tr></table>`; } }
-  else if(SEL.choke){ const c=CHOKE.find(x=>x.id===SEL.choke); const fog=c.id==='BOS'&&straitsDays()>0;
+  else if(SEL.choke){ const c=CHOKE.find(x=>x.id===SEL.choke); const fog=c.straits&&straitsDays()>0;
     h=`<h3>${tx(c.ad)}</h3><p>${tx(c.info)}</p>${fog?`<p class="down">${L(`Şu an sis var: geçişlerde ${straitsDays()} gün ek bekleme.`,`Fog right now: ${straitsDays()} extra days for transits.`)}</p>`:''}`; }
   else if(SEL.o && SEL.d){ const o=SEL.o, d=SEL.d, [dist]=DIST[o][d], vp=voyagePlan(o,d), via=viaText(o,d), bp=bestPair(o,d);
     const rows=[1,2,3].map(c=>{ const ok=c<=ORIG[o].maxC && c<=DEST[d].maxC; return `<tr class="${ok?'':'muted'}"><td>${CLS[c].ad}</td><td class="n">${fmtN(freight(o,d,c),2)} $/t</td><td>${ok?'':L('limana sığmaz','port can’t take it')}</td></tr>`; }).join('');
@@ -208,12 +243,14 @@ function card(){
     `<h3>Map</h3><p>Amber dots are origin ports, blue dots destination ports. Bigger dots take bigger ships.</p><p>Click an origin to draw routes and freight to every destination. Then click a destination to see voyage time, chokepoints, freight by vessel size and today’s opportunities on that route.</p><p>Green arrows are your ships at sea; click one for cargo details. Blue diamonds are straits and canals.</p><p class="hint">Scroll to zoom, drag to pan.</p>`);
   el.innerHTML=h;
 }
-window.mapRender = function(){ if(!built) buildBase(); applyView(); drawRoutes(); drawChoke(); drawPorts(); drawShips(); card();
-  document.querySelectorAll('#mapViews button').forEach(b=>b.classList.toggle('on', b.dataset.view===MV.name)); };
+window.mapRender = function(){ geo(); if(!built) buildBase(); applyView(); drawRoutes(); drawChoke(); drawPorts(); drawShips(); card();
+  const mv=document.getElementById('mapViews'), vs=PM.MAP.views; if(mv) mv.innerHTML=Object.keys(vs).map(k=>`<button data-view="${k}" class="${k===MV.name?'on':''}">${tx(vs[k].n)}</button>`).join(''); };
 window.mapSelect = function(o){ SEL=Object.assign({o:null,d:null,ship:null,choke:null}, o); mapRender(); };
-window.mapTick = function(){ if(built) drawShips(); };
-window.mapRoute = route;
-window.mapProject = P;
+window.mapTick = function(){ geo(); if(built) drawShips(); };
+window.mapProduct = function(){ geo(); };
+window.mapLand = ()=>{ geo(); return landFor(); };   // test hook: the polygons drawn for the active product
+window.mapRoute = (o,d)=>{ geo(); return route(o,d); };
+window.mapProject = (lo,la)=>{ geo(); return P(lo,la); };
 function setView(name){ MV=Object.assign({name}, VIEWS[name]); mapRender(); }
 function svgPoint(e){ const svg=document.getElementById('mapSvg'), r=svg.getBoundingClientRect(), sc=Math.max(MV.w/r.width, MV.h/r.height), ox=(r.width*sc-MV.w)/2, oy=(r.height*sc-MV.h)/2; return [MV.x-ox+(e.clientX-r.left)*sc, MV.y-oy+(e.clientY-r.top)*sc, sc]; }
 document.addEventListener('DOMContentLoaded', ()=>{});
@@ -237,6 +274,6 @@ window.mapInit = function(){
     mapRender();
   });
   document.getElementById('mapViews').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b&&b.dataset.view) setView(b.dataset.view); });
-  MV.name='akdeniz';
+  geo();
 };
 })();
