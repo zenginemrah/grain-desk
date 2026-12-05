@@ -4,7 +4,9 @@ A browser-based grain trading desk simulator: buy FOB wheat cargoes, hedge them 
 
 Prices, freight, distances and events are fictional and for teaching only.
 
-Static site: `index.html` + `map.js`, no build step. Progress is saved in the browser (localStorage).
+Two products share one account and clock: **Wheat** (Euronext anchor, CBOT secondary) and **Corn** (CBOT anchor, Euronext corn secondary); switch with the Wheat | Corn tabs in the header.
+
+Static site: `index.html` + `map.js` + `dash.js` + product modules in `products/`, no build step. Progress is saved in the browser (localStorage). See `ARCH.md` for the engine/product-module design and `tests/` for the automated checks.
 
 ## Install as a desktop app
 
