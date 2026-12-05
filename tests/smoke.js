@@ -6,7 +6,7 @@ const http=require('http'), fs=require('fs'), path=require('path'), os=require('
 let puppeteer; try{ puppeteer=require('puppeteer-core'); }catch(e){ puppeteer=require(require.resolve('puppeteer-core',{paths:[process.cwd(),'/tmp/pp']})); }
 const TR=require('./lib/trace.js');
 const ROOT=path.resolve(__dirname,'..'), SHOTS=path.join(__dirname,'shots');
-const CHROME=process.env.CHROME||'/usr/bin/google-chrome', REF=process.env.BASELINE||'baseline-v17';
+const CHROME=process.env.CHROME||'/usr/bin/google-chrome', REF=process.env.BASELINE||'73b7d2c';
 const results=[]; const ok=(name,cond,info)=>{ results.push([!!cond,name,info||'']); console.log((cond?'PASS':'FAIL')+'  '+name+(info?'  · '+info:'')); };
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -49,7 +49,7 @@ function serve(dir){ return new Promise(res=>{ const s=http.createServer((q,r)=>
     // 3. wheat numerically identical to the single-product baseline
     const pb=await open(OLD);
     for(const [seed,idx] of [[42,0],[42,1],[7,2],[7,3],[99,4],[99,5],[5,6],[1234,1]]){
-      const a=await pb.evaluate(`(${TR.cycle})(${seed},${idx},7,false)`), b=await p.evaluate(`(${TR.cycle})(${seed},${idx},7,true)`);
+      const a=await pb.evaluate(`(${TR.cycle})(${seed},${idx},7,false)`), b=await p.evaluate(`window.TND_OFF=true; (${TR.cycle})(${seed},${idx},PRODUCTS.wheat.SCN.length,true)`); await p.evaluate('window.TND_OFF=false');
       const ja=JSON.stringify(a), jb=JSON.stringify(b); let diff='';
       if(ja!==jb){ for(let i=0;i<Math.max(a.length,b.length);i++){ const x=JSON.stringify(a[i]), y=JSON.stringify(b[i]); if(x!==y){ let k=0; while(x[k]===y[k]) k++; diff=`step ${i} (${(a[i]||b[i]).tag}): …${x.slice(Math.max(0,k-60),k+60)} vs …${(y||'').slice(Math.max(0,k-60),k+60)}`; break; } } }
       const last=b[b.length-1];
@@ -175,7 +175,7 @@ function serve(dir){ return new Promise(res=>{ const s=http.createServer((q,r)=>
     }
     // new-game picker groups scenarios by product
     const pick=await pl.evaluate(()=>{ document.getElementById('btnNew').click(); const g=[...document.querySelectorAll('#mbox [data-newgame]')].map(b=>b.dataset.newgame+'/'+b.dataset.scn); closeModal(); return g; });
-    ok('new-game picker lists wheat + corn scenarios with a random option each', pick.includes('wheat/random') && pick.includes('corn/random') && pick.filter(x=>x.startsWith('wheat/')).length===8, pick.join(','));
+    ok('new-game picker lists wheat + corn scenarios with a random option each', pick.includes('wheat/random') && pick.includes('corn/random') && pick.filter(x=>x.startsWith('wheat/')).length===9, pick.join(','));
     await pl.ctx.close();
 
     // 10. screenshots

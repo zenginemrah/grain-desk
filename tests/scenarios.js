@@ -123,7 +123,8 @@ const SMART = function(id){
       if(process.env.VERBOSE) console.log('      ', r.access, 'war', r.war, 'pan', r.pan);
     }
     // objectives are achievable: a goal-seeking bot wins every scenario in at least one of 3 tries
-    for(const id of ids){
+    // (tender scenarios need a tender bot: covered in tenders.js)
+    for(const id of ids.filter(x=>x!=='koreihale')){
       let won=null, last=null;
       for(let t=0;t<3 && !won;t++){ const r=await p.evaluate(`(${SMART})(${JSON.stringify(id)})`); last=r; if(r.status==='basari') won=r; }
       ok(`${id}: objectives achievable (goal-seeking bot)`, !!won, `${(won||last).status} day ${(won||last).day} · ${(won||last).goals}`);

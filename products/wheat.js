@@ -108,7 +108,7 @@ const EVENTS = [
       log('haber',`İstanbul ve Çanakkale Boğazları’nda sis: geçişlerde ${ex} gün ek bekleme (6 gün boyunca).`, `Fog in the Bosphorus and Dardanelles: ${ex} extra days of waiting for transits (for the next 6 days).`);
       log('ders','Karadeniz’den Akdeniz’e (ya da tersine) giden her gemi Boğazlar’dan geçer. Bekleme, varışı geciktirir: finansman maliyeti artar, alıcıya geç kalma riski doğar.','Every ship between the Black Sea and the Med goes through the Turkish Straits. Delays push out arrival: more financing cost, and a risk of missing the buyer’s window.'); }},
   {w:3, f(){ S.P.DAM+=5+rnd()*3;
-      log('haber','Mısır’ın devlet alım kurumu büyük bir buğday ihalesi açtı. Damietta talebi güçlendi.','Egypt’s state buyer launched a large wheat tender. Demand at Damietta is up.');
+      log('haber','Mısır’ın alım kurumu Mostakbal Misr büyük bir buğday alımı için tüccarlardan gizli teklif topluyor. Damietta talebi güçlendi.','Egypt’s buyer Mostakbal Misr is quietly collecting offers for a large wheat purchase. Demand at Damietta is up.');
       log('ders','Varış ülkesindeki talep artışı CFR fiyatlarını vadeliye göre yükseltir. Bu, menşe-varış farkından kazanan tüccarın fırsatıdır.','Strong destination demand lifts CFR basis against futures. That is the spread an origin-to-destination trader earns.'); }},
   {w:3, f(){ S.P.MER-=5+rnd()*3; S.P.SAM-=5+rnd()*3;
       log('haber','Türkiye Dahilde İşleme Rejimi (DİR) kurallarını sıkılaştırdı. Türk değirmencilerinin ithalat talebi düştü.','Turkey tightened its Inward Processing Regime (DİR). Turkish millers’ import demand dropped.');
@@ -137,10 +137,10 @@ const SCN = [
     return {days:35, brief:LL(`Önceki genel müdür ayrıldı. Novorossiysk terminalinde ${fmtN(q)} ton hedge’siz Rus buğdayı bekliyor; ton başına ${fmtN(c.buyPrice,2)} dolardan, piyasanın üstünde alınmış. Yönetim kurulu riski hemen kapatmanı ve malı en az zararla satmanı istiyor.`,
         `Your predecessor has left. ${fmtN(q)} t of unhedged Russian wheat sits in the Novorossiysk terminal, bought at ${fmtN(c.buyPrice,2)} $/t, above market. The board wants the risk closed immediately and the grain sold at the smallest possible loss.`),
       goals:[{k:'day0',x:LL('İlk gün sonunda stoğu hedge et (net açık pozisyon stoğun %15’inden az)','Hedge the stock by the end of day one (net open position under 15% of the stock)')},{k:'inhSold',d:15,x:LL('Devralınan stoğu 15 gün içinde sat','Sell the inherited stock within 15 days')},{k:'cargos',n:3,x:LL('3 kargoyu tamamla (devralınan dahil)','Complete 3 cargoes (including the inherited one)')},{k:'noBreach',hold:1,x:LL('Hiç limit ihlali yapma','No limit breaches')},{k:'eq',v:19.6e6,x:LL('Özkaynağı en az 19,6 M$ yap','Get equity to at least USD 19.6m')}]}; }},
-  {id:'misir', ad:LL('Mısır ihalesi','Egyptian tender'), start:'2026-11-23', setup(){
-    const b=6+Math.round(rnd()*3); S.bias={P:{DAM:b},until:20}; S.scn.sched.push({day:2+Math.floor(rnd()*3), ev:5});
-    return {days:40, brief:LL(`Mısır’ın devlet alım kurumu önümüzdeki haftalarda büyük alımlar yapacak; Damietta’da CFR teklifleri normalden yaklaşık ${b} $/t güçlü bekleniyor. Fırsatı kaçırmadan, riskini kontrol ederek Mısır’a sat.`,
-        `Egypt’s state buyer will be buying heavily over the coming weeks; CFR bids into Damietta are expected about ${b} $/t above normal. Catch the opportunity and sell into Egypt while keeping risk under control.`),
+  {id:'misir', ad:LL('Mısır alımları','Egyptian buying'), start:'2026-11-23', setup(){
+    const b=6+Math.round(rnd()*3); S.bias={P:{DAM:b},until:20}; S.scn.sched.push({day:2+Math.floor(rnd()*3), ev:5}); S.scn.tp=[{day:1,b:'MM'},{day:14,b:'MM'}];
+    return {days:40, brief:LL(`Mısır Aralık 2024’ten beri ihale açmıyor: ordu bağlantılı Mostakbal Misr tüccarlardan gizli teklif toplayıp doğrudan pazarlık ediyor ve sonuçları açıklamıyor. Önümüzdeki haftalarda büyük alım bekleniyor; Damietta’da CFR teklifleri normalden yaklaşık ${b} $/t güçlü. İhaleler panelindeki gizli taleplere teklif ver ya da CFR alıcılarına sat; riskini kontrol et.`,
+        `Egypt has not tendered since December 2024: the army-linked Mostakbal Misr collects private offers, negotiates directly and publishes nothing. Heavy buying is expected over the coming weeks; CFR bids into Damietta are about ${b} $/t above normal. Offer into the private requests in the Tenders panel or sell to the CFR buyers, and keep risk under control.`),
       goals:[{k:'dest',d:'DAM',n:2,x:LL('Damietta’ya 2 kargo teslim et','Deliver 2 cargoes to Damietta')},{k:'noBreach',hold:1,x:LL('Hiç limit ihlali yapma','No limit breaches')},{k:'noForced',hold:1,x:LL('Hiçbir vadeli pozisyonun zorla kapanmasın','No futures force-closed at expiry')},{k:'eq',v:20.3e6,x:LL('Özkaynağı en az 20,3 M$ yap','Get equity to at least USD 20.3m')}]}; }},
   {id:'vergi', ad:LL('Vergi söylentisi','Duty rumours'), start:'2026-11-23', setup(){
     S.scn.sched.push({day:7+Math.floor(rnd()*8), ev:0});
@@ -166,7 +166,12 @@ const SCN = [
     S.fIdx=1.35; S.scn.sched.push({day:2, ev:10});
     return {days:35, brief:LL('Kuru yük piyasasında gemi kıtlığı var, navlunlar yüksek ve limanlar sıkışık. Hangi limana, hangi gemiyle satacağını iyi seç: demuraj marjını yiyebilir.',
         'Dry bulk tonnage is tight, freight is high and ports are congested. Choose your discharge ports and vessel sizes carefully: demurrage can eat the margin.'),
-      goals:[{k:'dem',v:150000,hold:1,x:LL('Toplam demuraj 150.000 $’ın altında kalsın','Keep total demurrage under USD 150,000')},{k:'cargos',n:2,x:LL('2 kargoyu tamamla','Complete 2 cargoes')},{k:'eq',v:20.1e6,x:LL('Özkaynağı en az 20,1 M$ yap','Get equity to at least USD 20.1m')}]}; }}
+      goals:[{k:'dem',v:150000,hold:1,x:LL('Toplam demuraj 150.000 $’ın altında kalsın','Keep total demurrage under USD 150,000')},{k:'cargos',n:2,x:LL('2 kargoyu tamamla','Complete 2 cargoes')},{k:'eq',v:20.1e6,x:LL('Özkaynağı en az 20,1 M$ yap','Get equity to at least USD 20.1m')}]}; }},
+  {id:'cezayir', ad:LL('Cezayir ihalesi (OAIC)','Algerian tender (OAIC)'), start:'2026-12-07', setup(){
+    S.scn.tp=[{day:1,b:'OAIC'},{day:13,b:'OAIC'},{day:24,b:'GFSA'}];
+    return {days:55, brief:LL('Cezayir’in devlet alım kurumu OAIC kış ihtiyacı için düzenli ihale açıyor; Suudi GFSA da alımda. Teklifler kapalı zarfla verilir, en düşük fiyat kazanır, sonuçlar tüccarlardan sızar. OAIC Fransız buğdayını almıyor; Karadeniz ve Arjantin yarışıyor. Bir ihaleyi kâr ederek kazan, kazandığın malı yükleme döneminde gönder ve teminatını geri al.',
+        'Algeria’s state buyer OAIC tenders regularly for its winter needs, and Saudi GFSA is buying too. Offers are sealed, the lowest price wins and results leak from traders. OAIC is not taking French wheat; the Black Sea and Argentina compete. Win a tender at a profit, ship what you win inside the shipment period and get your bond back.'),
+      goals:[{k:'tndWin',n:1,x:LL('Bir ihale kazan','Win a tender')},{k:'tndDone',n:1,x:LL('Kazandığın ihaleyi zamanında teslim et (teminat iadesi)','Deliver a won tender on time (bond released)')},{k:'tndNoDef',hold:1,x:LL('Hiç ihale temerrüdüne düşme','No tender defaults')},{k:'noBreach',hold:1,x:LL('Hiç limit ihlali yapma','No limit breaches')}]}; }},
 ];
 // ---- TUT (moved verbatim from index.html v17) ----
 const TUT=[

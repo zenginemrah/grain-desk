@@ -425,6 +425,13 @@ svg.labc { background: #0C131A; border: 1px solid #1A2633; border-radius: 12px; 
 @media (max-width: 1400px) { .dgauge svg { width: 62px; height: 62px; } .dhm { gap: 6px 16px; } .dhm .dtv { font-size: 22px; } .dhm .dhk:first-child .dtv { font-size: 28px; } }
 @media (max-width: 1180px) { .dhero { grid-template-columns: 1fr; } .dhg { border-left: 0; border-top: 1px solid #223040; } .dc6 { grid-column: 1 / -1; } }
 @media (max-width: 720px) { .dhm { grid-template-columns: 1fr 1fr; padding: 12px; } .dhm .dhk:first-child { grid-column: 1 / -1; } .dhm .dhk:first-child .dtv { font-size: 28px; } .dhm .dtv { font-size: 20px; } .dgauge svg { width: 54px; height: 54px; } .dgauge .gl { font-size: 9.5px; letter-spacing: .04em; } .dhg { padding: 12px; } .dstrip .dsl { border-right: 0; padding-right: 0; width: 100%; } }
+/* ===== tenders ===== */
+.tndRow{padding:10px 2px;border-bottom:1px solid #1A2533}
+.tndRow:last-of-type{border-bottom:0}
+.tndTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tndTop .state{margin-left:auto}
+.tndBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#tndBody .hint b{color:var(--text)}
 /* ===== multi-product: switcher, product tags, scenario picker, ledger filter ===== */
 .seg.prod { margin-left: 6px; }
 .seg.prod button { padding: 5px 14px; font-weight: 600; letter-spacing: .01em; }
@@ -524,6 +531,10 @@ svg.labc { background: #0C131A; border: 1px solid #1A2633; border-radius: 12px; 
       <div class="ph"><h2 data-i18n="hBid">CFR talepleri · alıcılar</h2><span class="sub" data-i18n="sBid">bugün geçerli · $/t · navlun dahil varış limanında</span></div>
       <div class="pb scroll"><table id="tBids"></table></div>
     </section>
+    <section class="panel" id="tndPanel">
+      <div class="ph"><h2 id="tndH">İhaleler · devlet alıcıları</h2><span class="sub" id="tndSub"></span></div>
+      <div class="pb" id="tndBody"></div>
+    </section>
     <section class="panel">
       <div class="ph"><h2 data-i18n="hCg">Kargolarım</h2><span class="sub" id="cgSub"></span></div>
       <div class="pb scroll"><table id="tCargo"></table></div>
@@ -612,6 +623,7 @@ svg.labc { background: #0C131A; border: 1px solid #1A2633; border-radius: 12px; 
 <script src="products/corn-scenarios.js"></script>
 <script src="products/corn-lessons.js"></script>
 <script src="products/corn-map.js"></script>
+<script src="tender.js"></script>
 <script src="map.js"></script>
 <script src="dash.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
@@ -958,8 +970,10 @@ function nop(){
   for(const c of S.cargos) if(unpriced(c)) t+=c.qty;
   for(const id in S.fut) t+=S.fut[id].lots*lotT(id);
   t+=optDeltaT();
+  if(window.TND) t-=TND.shortQty();
   return t;
 }
+function tndHold(c){ return window.TND ? TND.hold(c) : false; }
 function physLong(){ let t=0; for(const c of S.cargos) if(unpriced(c)) t+=c.qty; return t; }
 function grossFut(){ let t=0; for(const id in S.fut) t+=Math.abs(S.fut[id].lots)*lotT(id); return t; }
 function futUnreal(){ let v=0; for(const id in S.fut) v+=pnlUSD(id,S.fut[id].ref,price(id),S.fut[id].lots); return v; }
@@ -976,7 +990,7 @@ function cargoNAV(c){
 // product book value (mark-to-market of futures, options, forwards, cargoes), excludes shared cash/margin
 function bookNAV(){ let e=futUnreal()+optValue(); for(const f of S.fwd) e+=fwdMtM(f); for(const c of S.cargos) e+=cargoNAV(c); return e; }
 // account equity = cash + margin + every product's book; accumulation order kept identical to the single-product engine
-function equity(){ let e=S.cash+S.margin; for(const id of PRODUCT_ORDER) withProduct(id, ()=>{ e+=futUnreal(); e+=optValue(); for(const f of S.fwd) e+=fwdMtM(f); for(const c of S.cargos) e+=cargoNAV(c); }); return e; }
+function equity(){ let e=S.cash+S.margin; for(const id of PRODUCT_ORDER) withProduct(id, ()=>{ e+=futUnreal(); e+=optValue(); for(const f of S.fwd) e+=fwdMtM(f); for(const c of S.cargos) e+=cargoNAV(c); if(window.TND) e+=TND.nav(); }); return e; }
 function lineUse(){ return Math.max(0,-S.cash); }
 function commitments(){ return sumProducts(bookCommitments); }
 function bookCommitments(){ let v=0; for(const c of S.cargos){ if(c.state==='iptal') continue; if(!c.paid) v+=c.buyPrice*c.qty; if(c.sale && !c.sale.freightPaid) v+=c.sale.freight*c.qty; } return v; }
@@ -1000,6 +1014,7 @@ function depart(c){
   if(c.storage>0) tl(c,'depo',-c.storage,`Terminal depo ücreti toplamı (${fmtN(STORAGE,2)} $/t/gün).`,`Terminal storage total (${fmtN(STORAGE,2)} $/t/day).`);
   tl(c,'navlun',-s.freight*c.qty,`${CLS[c.cls].ad} gemisi yüklendi, navlun ödendi (${fmtN(s.freight,2)} $/t). Tahmini varış ${vp.total} gün sonra.`,`${CLS[c.cls].ad} loaded, freight paid (${fmtN(s.freight,2)} $/t). ETA in ${vp.total} days.`);
   if(s.pay==='LC') s.payDay=S.day+5;
+  if(window.TND) TND.onDepart(c);
   log('kargo', `${CLS[c.cls].ad} gemisi ${nm(c.o,'tr')}’dan ${nm(s.d,'tr')}’a yükleniyor. Navlun ödendi: ${fmtM(s.freight*c.qty)}. Tahmini varış ${vp.total} gün sonra${vp.str?` (Boğazlar’da ${vp.str} gün bekleme dahil)`:''}.`, `${CLS[c.cls].ad} loading at ${nm(c.o,'en')} for ${nm(s.d,'en')}. Freight paid: ${fmtM(s.freight*c.qty)}. ETA in ${vp.total} days${vp.str?` (incl. ${vp.str} days at the Turkish Straits)`:''}.`);
 }
 function processCargos(){
@@ -1011,12 +1026,13 @@ function processCargos(){
       tl(c,'odeme',-c.buyPrice*c.qty,'Satıcıya mal bedeli ödendi (B/L, konşimento karşılığı).','Seller paid for the grain against the B/L (bill of lading).');
       if(!c.sale) tl(c,'stok',null,'Alıcı yok: mal terminalde depoya alındı, depo ve finansman maliyeti işlemeye başladı.','No buyer yet: grain stored in the terminal, storage and financing start accruing.');
       log('kargo', `${nm(c.o,'tr')}: ${fmtN(c.qty)} t yüklemeye hazır, satıcıya ${fmtM(c.buyPrice*c.qty)} ödendi (B/L karşılığı).`, `${nm(c.o,'en')}: ${fmtN(c.qty)} t ready to load, ${fmtM(c.buyPrice*c.qty)} paid to the seller against the B/L.`);
-      if(c.sale) depart(c);
+      if(c.sale && !tndHold(c)) depart(c);
+      else if(c.sale) c.state='stokta';
       else { c.state='stokta'; log('ders','Mal satılmadan yükleme günü geldi: terminalde depoda bekliyor. Her gün depo ücreti ve finansman faizi işler. Alıcı bulamazsan taşıma maliyeti marjını eritir.','Loading date arrived before you found a buyer: the grain sits in the terminal. Storage and financing accrue every day; without a buyer, carry costs eat your margin.'); }
       continue;
     }
     if(c.state==='stokta'){
-      if(c.sale){ depart(c); continue; }
+      if(c.sale && !tndHold(c)){ depart(c); continue; }
       const cost=STORAGE*c.qty; c.storage+=cost; S.cash-=cost; S.st.storage+=cost;
       continue;
     }
@@ -1033,7 +1049,7 @@ function processCargos(){
       if(over>0){ const dem=over*CLS[c.cls].dem; S.cash-=dem; S.st.demurrage+=dem; s.dem=dem; tl(c,'demuraj',-dem,`${over} gün fazla bekleme: demuraj ${fmtN(CLS[c.cls].dem)} $/gün.`,`${over} days over laytime: demurrage ${fmtN(CLS[c.cls].dem)} $/day.`);
         log('uyari', `${nm(s.d,'tr')}’da ${over} gün fazla bekleme: ${fmtN(dem)} $ demuraj ödedin (${fmtN(dem/c.qty,2)} $/t).`, `${over} days over laytime at ${nm(s.d,'en')}: you paid ${fmtN(dem)} $ demurrage (${fmtN(dem/c.qty,2)} $/t).`); }
       if(rnd()<.10){
-        if(s.qt==='boşaltma'){ const disc=3+Math.round(rnd()*5); s.claim=disc; S.st.claims+=disc*c.qty; tl(c,'kalite',-disc*c.qty,`Kalite indirimi: ${tx(PM.TXT.qualShort,'tr')}, ${disc} $/t.`,`Quality discount: ${tx(PM.TXT.qualShort,'en')}, ${disc} $/t.`);
+        if(s.qt==='boşaltma'){ const disc=3+Math.round(rnd()*5); s.claim=(s.claim||0)+disc; S.st.claims+=disc*c.qty; tl(c,'kalite',-disc*c.qty,`Kalite indirimi: ${tx(PM.TXT.qualShort,'tr')}, ${disc} $/t.`,`Quality discount: ${tx(PM.TXT.qualShort,'en')}, ${disc} $/t.`);
           log('uyari', `Alıcının gözetimi ${tx(PM.TXT.qualLong,'tr')}. Kontratta kalite boşaltmada kesin olduğu için ${disc} $/t indirim kabul etmek zorundasın (${fmtM(disc*c.qty)}).`, `The buyer’s surveyor ${tx(PM.TXT.qualLong,'en')}. Quality is final at discharge in this contract, so you must accept a ${disc} $/t discount (${fmtM(disc*c.qty)}).`);
           log('ders','Kalitenin nerede kesinleştiği bir fiyat konusudur. “Boşaltmada kesin” kontratı birkaç dolar daha iyi fiyat getirir ama bu riski sana bırakır.','Where quality is final is a pricing decision. Discharge-final terms earn a few dollars more, but leave this risk with you.'); }
         else log('ders','Alıcı kalite itirazında bulundu ama kontrat “kalite yüklemede kesin” diyor. Yükleme gözetiminin sertifikası geçerli; indirim vermene gerek yok.','The buyer filed a quality claim, but the contract says quality final at loading. The load-port surveyor’s certificate governs; no discount due.');
@@ -1053,7 +1069,7 @@ function processCargos(){
     }
     if(s.received && s.discharged && c.state!=='tamam'){
       c.state='tamam';
-      const m=(s.price-s.claim-s.freight-c.buyPrice)*c.qty - (s.dem||0) - c.storage;
+      const m=(s.price-s.claim-s.freight-c.buyPrice)*c.qty - (s.dem||0) - c.storage + (c.insPaid||0) - (c.insCost||0);
       c.result=m; tl(c,'tamam',null,'Kargo kapandı: mal teslim edildi, para tahsil edildi.','Cargo closed: delivered and paid.'); S.st.done++; S.st.physMargin+=m; S.st.dest[s.d]=(S.st.dest[s.d]||0)+1;
       log('kargo', `Kargo tamamlandı. Fiziki sonuç (vadeli hariç): ${fmtM(m)} · ${fmtN(m/c.qty,2)} $/t.`, `Cargo closed out. Physical result (excl. futures): ${fmtM(m)} · ${fmtN(m/c.qty,2)} $/t.`);
     }
@@ -1169,6 +1185,7 @@ function endDayC(){
   if(S.scn && S.scn.sched && scnProd()===CUR) for(const e of S.scn.sched) if(e.day===S.day) EVENTS[e.ev].f();
   randomEvent();
   processCargos();
+  if(window.TND) TND.day();
   makeOffers(); makeBids();
   allocHedge();
 }
@@ -1207,6 +1224,9 @@ function goalState(g){ if(S.scn && scnProd()!==CUR) return withProduct(scnProd()
     case 'put': return [st.putBought?'tamam':'bekliyor',''];
     case 'fx': return [st.fxBad>g.n?'basarisiz':'tamam', st.fxBad+L(' gün aşım',' days over')];
     case 'dem': return [st.demurrage>=g.v?'basarisiz':'tamam', fmtM(st.demurrage)];
+    case 'tndWin': return [(st.tndWon||0)>=g.n?'tamam':'bekliyor', Math.min(st.tndWon||0,g.n)+'/'+g.n];
+    case 'tndDone': return [(st.tndDone||0)>=g.n?'tamam':'bekliyor', Math.min(st.tndDone||0,g.n)+'/'+g.n];
+    case 'tndNoDef': return [st.tndDef?'basarisiz':'tamam', st.tndDef?st.tndDef+L(' temerrüt',' defaults'):''];
   }
   if(PM.goalState){ const r=PM.goalState(g); if(r) return r; }  // optional product hook: extra goal kinds
   return ['bekliyor',''];
@@ -1238,7 +1258,9 @@ function hints(){
   const h=[], pl=physLong(), n=nop(), ex=eurExposure();
   for(const id in S.fut){ const dl=diffD(curDate(),expOf(id)); if(dl<=6) h.push({p:1, sel:'#tPos', t:L(`${labelOf(id)} vadesine ${dl} gün kaldı. Pozisyonu “Roll” ile bir sonraki vadeye taşı ya da kapat; yoksa son gün zorla kapatılır.`, `${labelOf(id)} expires in ${dl} days. Roll it to the next month or close it, or it will be force-closed on the last day.`)}); }
   if(Math.abs(n)>LIMIT_NOP) h.push({p:1, sel:'#risk', t:L(`Net açık pozisyonun ${signed(n,0)} t; limit ±${fmtN(LIMIT_NOP)} t. Gün bitmeden ${n>0?ANte()+' yaklaşık '+Math.ceil((n-0.5*LIMIT_NOP)/INST[ANCHOR].lotT)+' lot sat':'vadeli short’larının bir kısmını geri al'}, yoksa limit ihlali yazılır.`, `Your net open position is ${signed(n,0)} t against a ±${fmtN(LIMIT_NOP)} t limit. Before the close, ${n>0?'sell about '+Math.ceil((n-0.5*LIMIT_NOP)/INST[ANCHOR].lotT)+' '+AN()+' lots':'buy back part of your futures short'}, or a breach gets logged.`)});
-  if(n<-5000 && -n>0.3*Math.max(pl,1)) h.push({p:1, sel:'#tPos', t:L(`Vadelide net ${fmtN(-n)} ton short’sun ama bunu karşılayan satılmamış malın ${pl?'yetersiz':'yok'}. Bu artık hedge değil, açık bir short pozisyon. Malı sattıysan yaklaşık ${anchorLots(-n)} lot ${AN()} geri al.`, `You are net short ${fmtN(-n)} t of futures with ${pl?'too little':'no'} unsold physical behind it. That is a naked short, not a hedge. If the grain is sold, buy back about ${anchorLots(-n)} ${AN()} lots.`)});
+  const nF=n+(window.TND?TND.shortQty():0);
+  if(window.TND) h.push(...TND.hintsT());
+  if(nF<-5000 && -nF>0.3*Math.max(pl,1)) h.push({p:1, sel:'#tPos', t:L(`Vadelide net ${fmtN(-n)} ton short’sun ama bunu karşılayan satılmamış malın ${pl?'yetersiz':'yok'}. Bu artık hedge değil, açık bir short pozisyon. Malı sattıysan yaklaşık ${anchorLots(-n)} lot ${AN()} geri al.`, `You are net short ${fmtN(-n)} t of futures with ${pl?'too little':'no'} unsold physical behind it. That is a naked short, not a hedge. If the grain is sold, buy back about ${anchorLots(-n)} ${AN()} lots.`)});
   if(pl>0 && n>0.3*pl) h.push({p:2, sel:'#tEUR', t:L(`${fmtN(pl)} ton satılmamış malın var, ${fmtN(n)} tonu hedge’siz. Fiyat 10 ${AU()} düşerse yaklaşık ${fmtM(n*toUSDt(ANCHOR,10))} kaybedersin. ${ANte()} yaklaşık ${anchorLots(n)} lot sat; vadesi en az iki hafta sonra dolan bir vade seç.`, `You hold ${fmtN(pl)} t of unsold grain, ${fmtN(n)} t of it unhedged. A 10 ${AU()} drop costs you about ${fmtM(n*toUSDt(ANCHOR,10))}. Sell about ${anchorLots(n)} ${AN()} lots in a month that expires at least two weeks out.`)});
   if(freeCash()<10e6) h.push({p:1, sel:'#kpis', t:L(`Kasa, banka hattı ve ödeme taahhütleri hesaplanınca yalnızca ${fmtM(freeCash())} boş alanın kalıyor. Yeni mal alma; fiyat sıçrarsa teminat çağrısı için tampon gerekir.`, `After cash, the bank line and payment commitments, you have only ${fmtM(freeCash())} of headroom. Don’t buy more; you need a buffer for margin calls if prices spike.`)});
   if(pl>0 && Math.abs(ex)>Math.max(4e6,0.4*pl*refUSD()/S.FX)) h.push({p:3, sel:'#fxPanel', t:L(`Net avro pozisyonun ${signed(ex/1e6,1)} M€. Avro %3 oynarsa yaklaşık ${fmtM(Math.abs(ex)*0.03*S.FX)} etkiler. Kur hedge’i panelinden yaklaşık ${fmtN(Math.abs(ex)/1e6,1)} M€ ${ex>0?'avro sat':'avro al'}.`, `Your net euro exposure is ${signed(ex/1e6,1)} M€. A 3% EUR move is worth about ${fmtM(Math.abs(ex)*0.03*S.FX)}. In the FX hedge panel, ${ex>0?'sell':'buy'} about ${fmtN(Math.abs(ex)/1e6,1)} M€.`)});
@@ -1420,10 +1442,10 @@ function renderCargos(){
     let info='', val='';
     if(!c.sale && c.state!=='iptal'){ const m=fobMkt(c.o)-c.buyPrice; info=c.state==='bekliyor'?L(`yükleme ${c.loadDay-S.day} gün sonra · satılmadı`,`loading in ${c.loadDay-S.day} d · unsold`):L('satılmadı · depo maliyeti işliyor','unsold · storage accruing'); val=`<span class="${sgn(m)}">${signed(m)} $/t</span><div class="hint">${L('piyasaya göre','vs market')}</div>`; }
     else if(c.sale){ const s=c.sale, m=sp(s)-s.claim-s.freight-c.buyPrice;
-      info=`→ ${nm(s.d)} · ${s.pay}`+(s.pricing&&!s.pricing.fixed?L(` · EFP bekliyor (${labelOf(s.pricing.fid)} ${signed(s.pricing.basis)} $)`,` · awaiting EFP (${labelOf(s.pricing.fid)} ${signed(s.pricing.basis)} $)`):'')+(c.state==='yolda'?L(` · varış ${s.arrDay-S.day} gün`,` · ETA ${s.arrDay-S.day} d`):'')+(c.state==='bekliyor'?L(` · yükleme ${c.loadDay-S.day} gün`,` · loading in ${c.loadDay-S.day} d`):'')+(s.received?L(' · tahsil edildi',' · paid'):'');
+      info=`→ ${nm(s.d)} · ${s.pay}`+(s.tender?L(' · ihale',' · tender'):'')+(s.pricing&&!s.pricing.fixed?L(` · EFP bekliyor (${labelOf(s.pricing.fid)} ${signed(s.pricing.basis)} $)`,` · awaiting EFP (${labelOf(s.pricing.fid)} ${signed(s.pricing.basis)} $)`):'')+(c.state==='yolda'?L(` · varış ${s.arrDay-S.day} gün`,` · ETA ${s.arrDay-S.day} d`):'')+(c.state==='bekliyor'?L(` · yükleme ${c.loadDay-S.day} gün`,` · loading in ${c.loadDay-S.day} d`):'')+(s.received?L(' · tahsil edildi',' · paid'):'');
       val = c.state==='tamam' ? `<span class="${sgn(c.result)}">${fmtM(c.result)}</span>` : `<span class="${sgn(m)}">${signed(m)} $/t</span><div class="hint">${L('kilitli marj','locked margin')}</div>`; }
     else { info=L('satıcı teslim etmedi','seller defaulted'); val='—'; }
-    h+=`<tr><td><b>${nm(c.o)}</b> · ${fmtN(c.qty)} t<div class="hint">${CLS[c.cls].ad} · ${L('alış','bought at')} ${fmtN(c.buyPrice,2)} $/t · ${info}</div></td><td><span class="state ${c.state}">${stateLbl(c.state)}</span></td><td class="n">${val}</td></tr>`;
+    h+=`<tr><td><b>${nm(c.o)}</b> · ${fmtN(c.qty)} t<div class="hint">${CLS[c.cls].ad} · ${L('alış','bought at')} ${fmtN(c.buyPrice,2)} $/t · ${info}</div>${window.TND?TND.insBtn(c):''}</td><td><span class="state ${c.state}">${stateLbl(c.state)}</span></td><td class="n">${val}</td></tr>`;
   }
   $('#tCargo').innerHTML=h;
 }
@@ -1528,13 +1550,15 @@ function pnlOf(c){
   if(!canc){
     if(s){ const px=sp(s), fixedP=!(s.pricing&&!s.pricing.fixed);
       add('gelir','Satış geliri','Sales revenue',px*q,!s.received, L(`CFR ${fmtN(px,2)} $/t × ${fmtN(q)} t${fixedP?'':' (fiyat henüz sabitlenmedi, bugünkü vadeliyle)'}`,`CFR ${fmtN(px,2)} $/t × ${fmtN(q)} t${fixedP?'':' (not fixed yet, at today’s futures)'}`));
-      if(s.claim) add('gelir','Kalite indirimi','Quality discount',-s.claim*q,false,`${fmtN(s.claim,2)} $/t`);
+      if(s.claim) add('gelir','Kalite / hasar indirimi','Quality / damage discount',-s.claim*q,false,`${fmtN(s.claim,2)} $/t`);
+      if(c.insPaid) add('gelir','Sigorta tazminatı','Insurance payout',c.insPaid,false);
     } else add('gelir','Piyasa değeri (satılmadı)','Market value (unsold)',fobMkt(c.o)*q,true,L(`Bugünkü FOB ${fmtN(fobMkt(c.o),2)} $/t; satılınca gerçek gelir yazılır`,`Today’s FOB ${fmtN(fobMkt(c.o),2)} $/t; replaced by actual revenue on sale`));
     add('gider','Mal alışı (FOB)','Purchase (FOB)',-buy0*q,false,`${fmtN(buy0,2)} $/t`);
     if(c.buyPrice!==buy0) add('gider','İkame farkı (satıcı temerrüdü)','Replacement cost (seller default)',-(c.buyPrice-buy0)*q,false,`${fmtN(c.buyPrice-buy0,2)} $/t`);
     if(s) add('gider','Navlun','Freight',-s.freight*q,!s.freightPaid,`${fmtN(s.freight,2)} $/t`);
     if(s&&s.dem) add('gider','Demuraj','Demurrage',-s.dem,false);
     if(c.storage) add('gider','Terminal depo','Terminal storage',-c.storage,false);
+    if(c.insCost) add('gider','Yük savaş sigortası','Cargo war cover',-c.insCost,false);
     if(c.fin) add('gider','Finansman (sermaye maliyeti)','Financing (cost of capital)',-c.fin,!done,L(`Bağlanan sermaye × yıllık %${Math.round(R_BORROW*100)}`,`Capital tied up × ${Math.round(R_BORROW*100)}% p.a.`));
   }
   const hg=c.hg||{f:0,o:0,x:0,c:0};
@@ -1834,7 +1858,7 @@ function balance(force){
   flex.forEach((f,i)=>{ (best>>i&1?cM:cL).appendChild(f); });
 }
 let balT=null; addEventListener('resize',()=>{ clearTimeout(balT); balT=setTimeout(()=>balance(true),200); });
-function render(){ renderLab(); renderProfile(); renderLedger(); renderScn(); renderHeader(); renderFutures(); renderHc(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderPhysical(); renderFreight(); renderCargos(); renderRisk(); renderLog(); renderCoach(); balance(false); applyMarks(); renderDash(); if(VIEW==='harita' && window.mapRender) mapRender(); }
+function render(){ renderLab(); renderProfile(); renderLedger(); renderScn(); renderHeader(); renderFutures(); renderHc(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderPhysical(); renderFreight(); renderCargos(); if(window.TND) TND.render(); renderRisk(); renderLog(); renderCoach(); balance(false); applyMarks(); renderDash(); if(VIEW==='harita' && window.mapRender) mapRender(); }
 function renderTick(){ renderProfile(); renderLedger(); renderHeader(); renderFutures(); renderOptions(); renderOptPos(); renderFx(); renderPositions(); renderRisk(); applyMarks(); renderDashTick(); }
 
 function openModal(html){ $('#mbox').innerHTML=html; $('#modal').classList.add('open'); const b=$('#mbox').querySelector('button'); if(b) b.focus(); }
@@ -1879,7 +1903,7 @@ function sellDialog(bid){
    <div class="mfoot"><button data-close>${L('Vazgeç','Cancel')}</button></div>`);
 }
 
-function helpHTML(){ return PM.helpHTML(); }
+function helpHTML(){ const h=PM.helpHTML(); if(!window.TND) return h; const i=h.lastIndexOf('<div class="mfoot"'); return i<0 ? h+TND.helpHTML() : h.slice(0,i)+TND.helpHTML()+h.slice(i); }
 // GLOSS → product module (PM.GLOSS)
 function glossHTML(){
   const rows = GLOSS.map(([tr,en,dtr,den])=> LANG==='en' ? `<dt>${en}</dt><dd>${den}<div class="hint">TR: ${tr} · ${dtr}</div></dd>` : `<dt>${tr}</dt><dd>${dtr}${en!==tr?`<div class="hint">EN: ${en}</div>`:''}</dd>`).join('');
@@ -1981,6 +2005,7 @@ async function initStore(){
 document.addEventListener('click', e=>{
   { const r=e.target.closest('[data-led]'); if(r){ LEDSEL=+r.dataset.led; renderLedger(); return; } }
   const t=e.target.closest('button'); if(!t) return;
+  if(window.TND && TND.onClick(t)) return;
   if(t.dataset.close!==undefined || t===$('#modal')){ closeModal(); return; }
   if(t.dataset.tut){ const a=t.dataset.tut; if(a==='tip'){ tutTip=true; } else if(a==='min'){ S.tut.min=true; } else if(a==='max'){ S.tut.min=false; } else if(a==='off'){ S.tut.on=false; } else { const LS=getLesson(); if(LS[S.tut.i]&&LS[S.tut.i].last){ S.st.lessons=Object.assign(S.st.lessons||{},{[S.tut.lesson||'temel']:true}); } S.tut.i++; tutTip=false; } save(); render(); return; }
   if(t.dataset.tutstart!==undefined){ if(scnProd()!==CUR){ R.active=scnProd(); useProduct(R.active); onProductChange(); } S.tut={on:t.dataset.tutstart==='1', lesson:'temel', i:0, mark:S.day}; if(S.scn) S.scn.fresh=false; closeModal(); save(); if(S.tut.on) setViewMode('masa'); else setViewMode('dash'); return; }
@@ -2141,6 +2166,9 @@ body:not([data-view="dash"]) .kpi .meter i.d { background: linear-gradient(90deg
     {k:'hdg', tr:'Hedge ve kur', en:'Hedge & FX', str:'Hedge', sen:'Hedge', dtr:'Riskini ölç, oranı hesapla, kuru sabitle', den:'Measure risk, size the hedge, lock FX',
       ic:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
       p:[['#hcPanel',0],['#fxPanel',0],['#profPanel',0],['#macPanel',0]]},
+    {k:'ihl', tr:'İhaleler', en:'Tenders', str:'İhale', sen:'Tenders', dtr:'Devlet alıcılarına teklif ver, kazandığını zamanında yükle', den:'Offer into state tenders, ship what you win on time',
+      ic:'<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      p:[['#tndBody',1]]},
     {k:'all', tr:'Tümü', en:'All', str:'Tümü', sen:'All', dtr:'Bütün masa tek ekranda', den:'The whole desk on one screen',
       ic:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8"/>', p:[]}
   ];
@@ -2175,7 +2203,8 @@ body:not([data-view="dash"]) .kpi .meter i.d { background: linear-gradient(90deg
       const fut=Object.keys(S.fut||{}).length + Object.keys(S.opt||{}).length;
       const fx=(S.fwd||[]).length;
       const set=(k,v,hot)=>{ const b=document.getElementById('wsb-'+k); if(b){ b.textContent=v?String(v):''; b.classList.toggle('hot',!!hot); } };
-      set('fiz',cg); set('vad',fut); set('hdg',fx);
+      const tn=(S.tenders||[]).filter(t=>['acik','pazarlik','kazandi'].includes(t.state)).length, th=(S.tenders||[]).some(t=>t.state==='kazandi'&&!t.cid);
+      set('fiz',cg); set('vad',fut); set('hdg',fx); set('ihl',tn,th);
     }catch(e){}
   }
   function go(k){ cur=k; try{ localStorage.setItem('gd-desk-ws',k); }catch(e){} draw(); }
