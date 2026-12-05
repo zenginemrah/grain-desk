@@ -183,3 +183,22 @@ node smoke.js          # exits 1 on any failure
 - ledger filter, save/reload, v1 migration, `window.claude` storage;
 - every TR/EN string;
 - screenshots in `tests/shots/` (1440 px and 390 px, Overview + Desk, wheat + corn).
+
+## 7. Tenders (`tender.js`)
+
+Shared by every product, loaded after the product modules and before the engine; registers `window.TND`.
+
+- State buyers per product (`BUYERS`): wheat OAIC (Algiers, improvement round), GFSA (Jeddah, open), TMO (Mersin, often passes),
+  Mostakbal Misr (Damietta, private, nothing published); corn KFA/NOFI (Korea, shipment period by origin), TMO, Mostakbal Misr.
+- Sealed C&F offers from the player and 3-5 fictional rival houses (`FIRMS`); lowest price wins; buyer's reserve → pass + re-tender.
+- Bonds: bid bond 2 $/t (cash), performance bond 5% on award, released at discharge. `TND.nav()` adds bonds and the
+  mark-to-market of an unassigned tender sale to `equity()`; `TND.shortQty()` is subtracted in `nop()`.
+- After the award: `allocate` turns a cargo of the contract origin into a sale (`c.sale.tender`); `hold(c)` keeps it in the
+  terminal until the shipment period opens or while the port is shut. Missing the deadline → `defaultT` (bond forfeited,
+  replacement cost, 2-tender ban). `extend` (GAFTA ladder 0.5/1/1.5%), `declareFM` (7-day notice, cancel after +21 days),
+  `banOrigin` (prohibition clause), `insure` (cargo war cover; hits drawn at departure).
+- Hooks in the engine: `endDayC` → `TND.day()`, `depart` → `TND.onDepart`, `processCargos` → `tndHold`, hints, goals
+  (`tndWin`, `tndDone`, `tndNoDef`), cargo list (war-cover button), help, click handler, workspace tab "Tenders".
+- Randomness uses its own stream (`TND.reseed(n)` for tests). `window.TND_OFF=true` disables the system; the wheat identity test
+  uses it. Lesson `ihale` and glossary entries are injected into both products.
+- Tests: `node tenders.js` (26 checks incl. bots that win the tender scenarios with real offers).

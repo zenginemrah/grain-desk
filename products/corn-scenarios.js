@@ -436,6 +436,15 @@ add({id:'abdcin2026', lv:440, ad:LL('Güncel · ABD-Çin gümrük savaşı (2026
   }});
 
 // ====================================================================================
+// 13 · TENDERS: Korean feed-corn tenders (KFA / NOFI)
+add({id:'koreihale', ad:LL('İhale · Kore yem mısırı (KFA/NOFI)','Tender · Korean feed corn (KFA/NOFI)'), start:'2026-12-07', setup(){
+  begin({}, null); S.scn.tp=[{day:1,b:'KFA'},{day:10,b:'NOFI'},{day:22,b:'KFA'}];
+  return {days:60, brief:LL('Kore Yem Birliği (KFA) ve Nonghyup Feed (NOFI) opsiyonel menşeli yem mısırı ihaleleri açıyor. Teklif C&F Kore, en düşük fiyat kazanır; her menşenin yükleme dönemi farklı: Güney Amerika erken, ABD Körfezi orta, PNW geç. Panama kuyruğu Körfez malını pahalılaştırıyor, PNW kısa yoldan geliyor. Bir ihale kazan, short’unu hedge et, malı bul ve döneminde yükle.',
+      'The Korea Feed Association (KFA) and Nonghyup Feed (NOFI) are tendering for optional-origin feed corn. Offers are C&F Korea and the lowest price wins; each origin has its own shipment period: South America early, the US Gulf in the middle, the PNW late. The Panama queue makes Gulf corn dear while the PNW has the short run. Win a tender, hedge your short, source the grain and ship it on time.'),
+    goals:[{k:'tndWin',n:1,x:LL('Bir Kore ihalesi kazan','Win a Korean tender')},{k:'tndDone',n:1,x:LL('Kazandığın ihaleyi zamanında teslim et (teminat iadesi)','Deliver a won tender on time (bond released)')},{k:'tndNoDef',hold:1,x:LL('Hiç ihale temerrüdüne düşme','No tender defaults')}, gNoBreach]}; }},
+{});
+
+// ====================================================================================
 // free play: today's market (Dec 2026)
 add({id:'serbest', ad:LL('Serbest oyun · Bugünkü piyasa','Free play · Today’s market'), start:'2026-12-07', setup(){
   begin({}, null);

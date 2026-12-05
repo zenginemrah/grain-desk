@@ -5,7 +5,7 @@ const http=require('http'), fs=require('fs'), path=require('path'), os=require('
 let puppeteer; try{ puppeteer=require('puppeteer-core'); }catch(e){ puppeteer=require(require.resolve('puppeteer-core',{paths:[process.cwd(),'/tmp/pp']})); }
 const TR=require('./lib/trace.js');
 const ROOT=path.resolve(__dirname,'..'), SHOTS=path.join(__dirname,'shots');
-const CHROME=process.env.CHROME||'/usr/bin/google-chrome', REF=process.env.BASE_MAP||'580cb44';
+const CHROME=process.env.CHROME||'/usr/bin/google-chrome', REF=process.env.BASE_MAP||'75b99d3';
 const results=[]; const ok=(name,cond,info)=>{ results.push([!!cond,name,info||'']); console.log((cond?'PASS':'FAIL')+'  '+name+(info?'  · '+info:'')); };
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ORIGS=['GLF','PNW','SAN','PAR','ROS','ODS'], DESTS=['CHN','JPN','KOR','MEX','ESP','EGY','TUR'];
